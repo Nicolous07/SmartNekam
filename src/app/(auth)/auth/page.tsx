@@ -125,11 +125,17 @@ export default function AuthPage() {
           password,
         })
         if (error) {
-          setError(
-            error.code === 'invalid_credentials'
-              ? 'Barua pepe au nywila si sahihi.'
-              : error.message,
-          )
+          if (error.code === 'invalid_credentials') {
+            // Supabase intentionally returns the same error for an unknown
+            // email and an incorrect password. Send the visitor to registration
+            // with their email (and entered password) preserved, without an
+            // error or explanatory message.
+            setMode('register')
+            setError(null)
+            setMessage(null)
+            return
+          }
+          setError(error.message)
         } else if (!data.session) {
           setError('Kuingia hakukamilika kwa sababu session haikupatikana. Jaribu tena.')
         } else {
