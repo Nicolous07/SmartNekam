@@ -221,8 +221,13 @@ export function AutoFeedVideo({
           }
         }}
         onLoadedData={(event) => {
-          setPlaybackError('')
-          capturePreviewFrame(event.currentTarget)
+          const video = event.currentTarget
+          if (video.videoWidth > 0 && video.videoHeight > 0) {
+            setPlaybackError('')
+            capturePreviewFrame(video)
+          } else {
+            setPlaybackError('Sauti imepatikana, lakini browser haijaweza kusoma picha ya video. Video hii inahitaji kubadilishwa kuwa MP4 (H.264/AAC) au WebM inayoungwa mkono na browser.')
+          }
         }}
         onError={() => setPlaybackError('Video hii haikuweza kuonyeshwa na browser. Inawezekana codec yake haitumiki; jaribu kuifungua au kuipakua kwenye kifaa.')}
         onPlay={() => videoRef.current && claimFeedMedia(videoRef.current)}
