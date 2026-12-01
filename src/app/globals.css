@@ -495,16 +495,16 @@ html.amoled {
 .sn-mobile-nav-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  height: 74px;
+  height: 58px;
   align-items: center;
   gap: 0;
   padding: 0 6px;
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
 }
 .sn-mobile-nav-item {
   position: relative;
   display: flex;
-  height: 66px;
+  height: 52px;
   min-width: 0;
   align-items: center;
   justify-content: center;
@@ -515,11 +515,11 @@ html.amoled {
 }
 .sn-mobile-nav-icon {
   position: absolute;
-  top: 7px;
+  top: 5px;
   left: 50%;
   display: flex;
-  width: 35px;
-  height: 35px;
+  width: 31px;
+  height: 31px;
   transform: translateX(-50%);
   align-items: center;
   justify-content: center;
@@ -529,7 +529,7 @@ html.amoled {
 }
 .sn-mobile-nav-label {
   position: absolute;
-  bottom: 5px;
+  bottom: 4px;
   left: 0;
   right: 0;
   overflow: hidden;
@@ -546,24 +546,24 @@ html.amoled {
   color: var(--sn-text);
 }
 .sn-mobile-nav-item.is-active .sn-mobile-nav-icon {
-  top: -15px;
-  width: 42px;
-  height: 42px;
+  top: -10px;
+  width: 36px;
+  height: 36px;
   background: linear-gradient(125deg, #4F7CFF 0%, #6F68F5 54%, #8B5CF6 100%);
   color: #FFFFFF !important;
-  box-shadow: 0 0 0 6px var(--sn-nav-rail-bg), 0 8px 24px rgba(79, 124, 255, 0.34);
+  box-shadow: 0 0 0 4px var(--sn-nav-rail-bg), 0 6px 18px rgba(79, 124, 255, 0.30);
 }
 .sn-mobile-nav-item.is-active .sn-mobile-nav-label {
   color: var(--sn-text);
 }
 .sn-mobile-nav-create .sn-mobile-nav-icon {
   top: 50%;
-  width: 39px;
-  height: 39px;
+  width: 34px;
+  height: 34px;
   transform: translate(-50%, -50%);
   background: linear-gradient(125deg, #4F7CFF 0%, #6F68F5 54%, #8B5CF6 100%);
   color: #FFFFFF;
-  box-shadow: 0 0 0 5px var(--sn-nav-rail-bg), 0 8px 24px rgba(79, 124, 255, 0.30);
+  box-shadow: 0 0 0 4px var(--sn-nav-rail-bg), 0 6px 18px rgba(79, 124, 255, 0.28);
 }
 .sn-mobile-nav-create .sn-mobile-nav-label {
   color: var(--sn-nav-muted);
@@ -571,8 +571,8 @@ html.amoled {
 @media (max-width: 360px) {
   .sn-mobile-nav-grid { padding-inline: 3px; }
   .sn-mobile-nav-label { font-size: 7px; }
-  .sn-mobile-nav-icon { width: 32px; height: 32px; }
-  .sn-mobile-nav-item.is-active .sn-mobile-nav-icon { width: 39px; height: 39px; }
+  .sn-mobile-nav-icon { width: 29px; height: 29px; }
+  .sn-mobile-nav-item.is-active .sn-mobile-nav-icon { width: 34px; height: 34px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sn-nav-desktop-item,
