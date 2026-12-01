@@ -46,7 +46,12 @@ export default function SmartNekamInstallPrompt() {
     setIsIOS(appleMobile)
     if (!alreadyInstalled && appleMobile && !dismissed) setVisible(true)
 
-    // The existing PushNotificationSetup component owns /sw.js registration for web push.
+    // Register the same root worker for offline caching and existing push notifications.
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+      void navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
+        .then((registration) => registration.update().catch(() => undefined))
+        .catch((error) => console.warn('[SmartNekam] Service worker registration failed.', error))
+    }
 
     const handleBeforeInstallPrompt = (event: Event) => {
       event.preventDefault()
