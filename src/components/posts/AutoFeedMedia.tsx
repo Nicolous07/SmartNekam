@@ -180,9 +180,10 @@ export function AutoFeedVideo({
   const play = useCallback(() => {
     const video = videoRef.current
     if (!video) return
-    // Pakia video pale tu inapokuwa ndiyo media inayoonekana zaidi kwenye feed.
-    video.muted = true
-    video.defaultMuted = true
+    // Jaribu autoplay ikiwa na sauti. Baadhi ya browsers huzuia autoplay
+    // yenye sauti mpaka mtumiaji awe amegusa/ameingiliana na ukurasa.
+    video.muted = false
+    video.defaultMuted = false
     const playback = video.play()
     if (playback && typeof playback.catch === 'function') {
       void playback.catch(() => {
@@ -215,7 +216,6 @@ export function AutoFeedVideo({
         crossOrigin={useCors ? 'anonymous' : undefined}
         controls={controls}
         playsInline
-        muted
         preload={preload}
         aria-label={ariaLabel}
         className={`relative z-10 ${className}`}
@@ -236,23 +236,16 @@ function sendEmbedCommand(frame: HTMLIFrameElement, platform: string, action: 'p
 
   if (platform === 'YouTube') {
     const command = action === 'play' ? 'playVideo' : 'pauseVideo'
-    if (action === 'play') {
-      target.postMessage(JSON.stringify({ event: 'command', func: 'mute', args: [] }), '*')
-    }
     target.postMessage(JSON.stringify({ event: 'command', func: command, args: [] }), '*')
     return
   }
 
   if (platform === 'TikTok') {
-    if (action === 'play') {
-      target.postMessage({ type: 'mute', value: null, 'x-tiktok-player': true }, '*')
-    }
     target.postMessage({ type: action, value: null, 'x-tiktok-player': true }, '*')
     return
   }
 
   if (platform === 'Vimeo') {
-    if (action === 'play') target.postMessage(JSON.stringify({ method: 'setVolume', value: 0 }), '*')
     target.postMessage(JSON.stringify({ method: action }), '*')
     return
   }
