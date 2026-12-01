@@ -121,7 +121,7 @@ export default function SaveOfflineButton({
         {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : saved ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
         {busy ? 'Inahifadhi…' : saved ? 'Imehifadhiwa' : compact ? 'Offline' : 'Hifadhi offline'}
       </button>
-      {showLibraryLink && <a href="/offline.html" className="text-center text-xs font-bold text-indigo-600 underline underline-offset-2 dark:text-indigo-300">Fungua maudhui offline</a>}
+      {(showLibraryLink || saved) && <a href="/offline.html" className="text-center text-xs font-bold text-indigo-600 underline underline-offset-2 dark:text-indigo-300">Fungua maudhui offline</a>}
       {error && <p role="alert" className="max-w-xs text-[11px] leading-4 text-rose-600 dark:text-rose-300">{error}</p>}
     </div>
   )
