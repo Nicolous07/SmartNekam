@@ -7,6 +7,7 @@ import RichContent from '@/components/posts/RichContent'
 import { AutoFeedVideo } from '@/components/posts/AutoFeedMedia'
 import ImageLightbox from '@/components/ui/ImageLightbox'
 import { useDataSaver } from '@/components/data-saver/DataSaverProvider'
+import SaveOfflineButton from '@/components/offline/SaveOfflineButton'
 
 export type FeedPost = {
   id: string
@@ -391,17 +392,21 @@ export default function PostCard({
                   <div className="flex items-center justify-between gap-2 px-3 py-2 text-[11px] text-slate-300">
                     <span className="min-w-0 truncate">{attachment.name || 'Video fupi'}</span>
                     {sizeLabel && <span className="shrink-0">{sizeLabel}</span>}
+                    <SaveOfflineButton url={attachment.url} title={attachment.name || 'Video fupi'} compact />
                     <a href={attachment.url} download={attachment.name || 'smartnekam-video'} className="shrink-0 font-bold text-indigo-200 hover:text-white">Pakua</a>
                   </div>
                 </div>
               )
             }
             return (
-              <a key={key} href={attachment.url} target="_blank" rel="noopener noreferrer" className="flex min-w-0 items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/60 p-3 transition hover:border-emerald-400 hover:bg-emerald-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-700 shadow-sm dark:bg-slate-800 dark:text-emerald-200">{attachment.mime_type === 'application/pdf' ? <FileText className="h-5 w-5"/> : <FileImage className="h-5 w-5"/>}</span>
-                <span className="min-w-0 flex-1"><span className="block truncate text-sm font-extrabold text-slate-900 dark:text-white">{attachment.name || 'Kiambatisho'}</span><span className="mt-1 block text-[11px] text-slate-500">{attachment.mime_type === 'application/pdf' ? 'PDF document' : 'Faili lililoambatishwa'}</span></span>
-                <Download className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300"/>
-              </a>
+              <div key={key} className="flex min-w-0 items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/60 p-3 transition hover:border-emerald-400 hover:bg-emerald-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800">
+                <a href={attachment.url} target="_blank" rel="noopener noreferrer" className="flex min-w-0 flex-1 items-center gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-700 shadow-sm dark:bg-slate-800 dark:text-emerald-200">{attachment.mime_type === 'application/pdf' ? <FileText className="h-5 w-5"/> : <FileImage className="h-5 w-5"/>}</span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-sm font-extrabold text-slate-900 dark:text-white">{attachment.name || 'Kiambatisho'}</span><span className="mt-1 block text-[11px] text-slate-500">{attachment.mime_type === 'application/pdf' ? 'PDF document' : 'Faili lililoambatishwa'}</span></span>
+                  <Download className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300"/>
+                </a>
+                <SaveOfflineButton url={attachment.url} title={attachment.name || 'Kiambatisho'} compact />
+              </div>
             )
           })}
         </div>
