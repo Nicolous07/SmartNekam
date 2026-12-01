@@ -148,6 +148,7 @@ export function AutoFeedVideo({
   const videoRef = useRef<HTMLVideoElement>(null)
   const previewCaptured = useRef(false)
   const [previewFrame, setPreviewFrame] = useState<string | null>(null)
+  const [playbackError, setPlaybackError] = useState('')
   const canCapturePreview = supportsCanvasPreview(src)
 
   const capturePreviewFrame = useCallback((video: HTMLVideoElement) => {
@@ -211,11 +212,31 @@ export function AutoFeedVideo({
         aria-label={ariaLabel}
         className={`relative z-10 ${className}`}
         style={{ backgroundColor: 'transparent' }}
-        onLoadedData={(event) => capturePreviewFrame(event.currentTarget)}
+        onLoadedMetadata={(event) => {
+          const video = event.currentTarget
+          if (!video.videoWidth || !video.videoHeight) {
+            setPlaybackError('Browser imepata faili la video lakini haijatambua picha zake. Jaribu kuifungua au kuipakua kwenye kifaa.')
+          } else {
+            setPlaybackError('')
+          }
+        }}
+        onLoadedData={(event) => {
+          setPlaybackError('')
+          capturePreviewFrame(event.currentTarget)
+        }}
+        onError={() => setPlaybackError('Video hii haikuweza kuonyeshwa na browser. Inawezekana codec yake haitumiki; jaribu kuifungua au kuipakua kwenye kifaa.')}
         onPlay={() => videoRef.current && claimFeedMedia(videoRef.current)}
       >
         Kivinjari chako hakiwezi kucheza video hii.
       </video>
+      {playbackError && (
+        <div role="status" className="relative z-20 border-t border-white/10 bg-slate-950/95 px-3 py-2 text-xs leading-5 text-amber-100">
+          <p>{playbackError}</p>
+          <a href={src} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex font-bold text-indigo-200 underline underline-offset-2">
+            Fungua faili la video
+          </a>
+        </div>
+      )}
     </div>
   )
 }
@@ -225,17 +246,29 @@ function sendEmbedCommand(frame: HTMLIFrameElement, platform: string, action: 'p
   if (!target) return
 
   if (platform === 'YouTube') {
+    if (action === 'play') {
+      // Weka sauti wazi kabla ya kuomba playback; autoplay yenye sauti bado
+      // inaweza kuzuiwa na sera za browser mpaka mtumiaji aguse player.
+      target.postMessage(JSON.stringify({ event: 'command', func: 'unMute', args: [] }), '*')
+      target.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [100] }), '*')
+    }
     const command = action === 'play' ? 'playVideo' : 'pauseVideo'
     target.postMessage(JSON.stringify({ event: 'command', func: command, args: [] }), '*')
     return
   }
 
   if (platform === 'TikTok') {
+    if (action === 'play') {
+      target.postMessage({ type: 'unMute', value: null, 'x-tiktok-player': true }, '*')
+    }
     target.postMessage({ type: action, value: null, 'x-tiktok-player': true }, '*')
     return
   }
 
   if (platform === 'Vimeo') {
+    if (action === 'play') {
+      target.postMessage(JSON.stringify({ method: 'setVolume', value: 1 }), '*')
+    }
     target.postMessage(JSON.stringify({ method: action }), '*')
     return
   }
