@@ -129,13 +129,6 @@ function supportsCanvasPreview(src: string) {
   }
 }
 
-function usesSupabaseCors(src: string) {
-  try {
-    return new URL(src, 'https://smartnekam.vercel.app/').hostname.endsWith('.supabase.co')
-  } catch {
-    return false
-  }
-}
 
 export function AutoFeedVideo({
   src,
@@ -156,7 +149,6 @@ export function AutoFeedVideo({
   const previewCaptured = useRef(false)
   const [previewFrame, setPreviewFrame] = useState<string | null>(null)
   const canCapturePreview = supportsCanvasPreview(src)
-  const useCors = usesSupabaseCors(src)
 
   const capturePreviewFrame = useCallback((video: HTMLVideoElement) => {
     if (previewCaptured.current || !canCapturePreview || !video.videoWidth || !video.videoHeight) return
@@ -212,8 +204,7 @@ export function AutoFeedVideo({
       )}
       <video
         ref={videoRef}
-        src={mimeType ? undefined : src}
-        crossOrigin={useCors ? 'anonymous' : undefined}
+        src={src}
         controls={controls}
         playsInline
         preload={preload}
@@ -223,7 +214,6 @@ export function AutoFeedVideo({
         onLoadedData={(event) => capturePreviewFrame(event.currentTarget)}
         onPlay={() => videoRef.current && claimFeedMedia(videoRef.current)}
       >
-        {mimeType && <source src={src} type={mimeType} />}
         Kivinjari chako hakiwezi kucheza video hii.
       </video>
     </div>
