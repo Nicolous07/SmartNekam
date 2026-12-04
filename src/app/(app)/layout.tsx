@@ -53,7 +53,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <main className="mx-auto w-full max-w-7xl px-4 pb-24 pt-4 lg:px-6 lg:pb-0"><MobileSwipeNavigation>{children}</MobileSwipeNavigation></main>
         <CreatePostButton />
         <NotificationRealtimeBridge />
-        <ProfileCompletionReminder profileComplete={profileComplete} registeredAt={user.created_at} />
+        <ProfileCompletionReminder profileComplete={profileComplete} />
       </div>
     </DataSaverProvider>
   )
