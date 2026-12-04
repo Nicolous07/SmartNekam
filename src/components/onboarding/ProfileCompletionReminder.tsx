@@ -2,48 +2,28 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowRight, GraduationCap, X } from 'lucide-react'
 
 type Props = {
   profileComplete: boolean
-  registeredAt: string
 }
 
-export default function ProfileCompletionReminder({ profileComplete, registeredAt }: Props) {
+export default function ProfileCompletionReminder({ profileComplete }: Props) {
   const pathname = usePathname()
-  const [open, setOpen] = useState(false)
-  const [hasShown, setHasShown] = useState(false)
-  const previousPath = useRef(pathname)
+  const [timerDone, setTimerDone] = useState(false)
+  const [dismissedPath, setDismissedPath] = useState<string | null>(null)
 
   useEffect(() => {
-    if (profileComplete) {
-      setOpen(false)
-      return
-    }
-
-    const createdAt = Date.parse(registeredAt)
-    const firstReminderAt = Number.isFinite(createdAt) ? createdAt + 3 * 60 * 1000 : Date.now() + 3 * 60 * 1000
-    const delay = Math.max(0, firstReminderAt - Date.now())
-
-    const timer = window.setTimeout(() => {
-      setHasShown(true)
-      setOpen(true)
-    }, delay)
-
+    if (profileComplete) return
+    const timer = window.setTimeout(() => setTimerDone(true), 3 * 60 * 1000)
     return () => window.clearTimeout(timer)
-  }, [profileComplete, registeredAt])
+  }, [profileComplete])
 
-  useEffect(() => {
-    if (previousPath.current === pathname) return
-    previousPath.current = pathname
+  const open = !profileComplete && timerDone && dismissedPath !== pathname
+  const closeReminder = () => setDismissedPath(pathname)
 
-    if (!profileComplete && hasShown) {
-      setOpen(true)
-    }
-  }, [pathname, profileComplete, hasShown])
-
-  if (profileComplete || !open) return null
+  if (!open) return null
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#050914]/75 p-4 backdrop-blur-sm">
@@ -55,7 +35,7 @@ export default function ProfileCompletionReminder({ profileComplete, registeredA
       >
         <button
           type="button"
-          onClick={() => setOpen(false)}
+          onClick={closeReminder}
           aria-label="Funga ujumbe"
           className="absolute right-4 top-4 rounded-xl p-2 text-slate-400 transition hover:bg-white/10 hover:text-white"
         >
@@ -75,14 +55,14 @@ export default function ProfileCompletionReminder({ profileComplete, registeredA
 
         <Link
           href="/onboarding"
-          onClick={() => setOpen(false)}
+          onClick={closeReminder}
           className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-extrabold text-[#07130f] transition hover:bg-emerald-400"
         >
           Kamilisha taarifa sasa <ArrowRight className="h-4 w-4" />
         </Link>
         <button
           type="button"
-          onClick={() => setOpen(false)}
+          onClick={closeReminder}
           className="mt-2 w-full rounded-xl border border-white/15 px-4 py-3 text-sm font-semibold text-slate-300 transition hover:bg-white/5"
         >
           Endelea kutumia SmartNekam
