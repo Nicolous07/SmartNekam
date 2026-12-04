@@ -36,13 +36,24 @@ export async function updateSession(request: NextRequest) {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('id, level, role, status')
+    .select('id, full_name, level, form_or_year, course, role, status')
     .eq('id', user.id)
     .maybeSingle()
 
-  if (!profile || !profile.level) return path === '/onboarding' ? response : redirectTo('/onboarding')
+  if (!profile) return path === '/onboarding' ? response : redirectTo('/onboarding')
   if (profile.status !== 'active') return redirectTo('/auth?error=account_unavailable')
-  if (path === '/onboarding' || path.startsWith('/auth')) return redirectTo('/dashboard')
+
+  const profileComplete = Boolean(
+    typeof profile.full_name === 'string' &&
+    profile.full_name.trim().length >= 3 &&
+    ['O_LEVEL', 'A_LEVEL', 'UNIVERSITY'].includes(profile.level ?? '') &&
+    typeof profile.form_or_year === 'string' &&
+    profile.form_or_year.trim().length > 0 &&
+    (profile.level !== 'UNIVERSITY' || (typeof profile.course === 'string' && profile.course.trim().length > 0))
+  )
+
+  if (path === '/onboarding' && profileComplete) return redirectTo('/dashboard')
+  if (path.startsWith('/auth')) return redirectTo('/dashboard')
   if (path.startsWith('/admin') && !isStaffUser(profile.role, user.email)) return redirectTo('/dashboard')
   return response
 }
