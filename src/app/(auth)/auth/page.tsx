@@ -3,9 +3,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Eye, EyeOff, GraduationCap, Loader2, Mail, Lock, BookOpen, MessagesSquare, Briefcase } from 'lucide-react'
+import { Eye, EyeOff, Loader2, Mail, Lock, BookOpen, MessagesSquare, Briefcase } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import InstitutionSearchField from '@/components/institutions/InstitutionSearchField'
 import ThemeToggle from '@/components/layout/ThemeToggle'
 
 export default function AuthPage() {
@@ -14,13 +13,6 @@ export default function AuthPage() {
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [displayName, setDisplayName] = useState('')
-  const [username, setUsername] = useState('')
-  const [studyLevel, setStudyLevel] = useState<'O_LEVEL' | 'A_LEVEL' | 'UNIVERSITY'>('O_LEVEL')
-  const [formOrYear, setFormOrYear] = useState('')
-  const [schoolId, setSchoolId] = useState('')
-  const [universityId, setUniversityId] = useState('')
-  const [otherInstitutionName, setOtherInstitutionName] = useState('')
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -64,49 +56,11 @@ export default function AuthPage() {
 
     try {
       if (mode === 'register') {
-        const cleanName = displayName.trim().replace(/\s+/g, ' ')
-        const cleanUsername = username.trim().toLowerCase()
-        const normalizeIdentity = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '')
-        if (cleanName.length < 3 || cleanName.length > 120) {
-          setError('Weka jina lako halisi la kuonekana kwenye profile (herufi 3–120).')
-          return
-        }
-        if (!/^[a-z0-9_]{3,20}$/.test(cleanUsername)) {
-          setError('Username iwe herufi ndogo, namba au underscore pekee; herufi 3–20. Mfano: neema_k.')
-          return
-        }
-        if (normalizeIdentity(cleanName) === normalizeIdentity(cleanUsername)) {
-          setError('Username lazima iwe tofauti na display name yako.')
-          return
-        }
-        const selectedInstitution = studyLevel === 'UNIVERSITY' ? universityId : schoolId
-        if (!selectedInstitution) {
-          setError(studyLevel === 'UNIVERSITY' ? 'Ni lazima uchague chuo/university yako ili upate Official Community ya taasisi yako.' : 'Ni lazima uchague shule yako ya sekondari/high school ili upate Official Community ya shule yako.')
-          return
-        }
-        const needsOtherInstitution = selectedInstitution === '__other__'
-        if (needsOtherInstitution && otherInstitutionName.trim().length < 2) {
-          setError('Andika jina la shule au chuo chako kwa sababu hakipo kwenye orodha.')
-          return
-        }
-        const { data: available, error: availabilityError } = await supabase.rpc('is_smartnekam_username_available', { p_username: cleanUsername, p_display_name: cleanName })
-        if (availabilityError) {
-          setError('Imeshindikana kuthibitisha username. Hakikisha umeendesha SQL 017 kisha ujaribu tena.')
-          return
-        }
-        if (!available) {
-          setError('Username hii imeshatumika au haikubaliki. Chagua username nyingine.')
-          return
-        }
-      }
-
-      if (mode === 'register') {
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/auth/callback`,
-            data: { full_name: displayName.trim().replace(/\s+/g, ' '), username: username.trim().toLowerCase(), level: studyLevel, form_or_year: formOrYear.trim(), school_id: studyLevel !== 'UNIVERSITY' && schoolId !== '__other__' ? schoolId || null : null, university_id: studyLevel === 'UNIVERSITY' && universityId !== '__other__' ? universityId || null : null, institution_name: (studyLevel === 'UNIVERSITY' ? universityId === '__other__' : schoolId === '__other__') ? otherInstitutionName.trim() : null },
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=%2Fdashboard`,
           },
         })
         if (error) {
@@ -153,6 +107,31 @@ export default function AuthPage() {
   }
 
 
+
+
+  async function handleGoogleSignIn() {
+    setLoading(true)
+    setError(null)
+    setMessage(null)
+
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback?next=%2Fdashboard`,
+          queryParams: { prompt: 'select_account' },
+        },
+      })
+
+      if (error) {
+        setError('Imeshindikana kuanza kuingia kwa Google. Hakikisha Google provider imewashwa kwenye Supabase kisha ujaribu tena.')
+      }
+    } catch {
+      setError('Imeshindikana kuwasiliana na huduma ya Google. Angalia intaneti kisha ujaribu tena.')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const inputWrap =
     'auth-input-wrap flex items-center gap-3 rounded-xl border border-white/15 bg-white/5 px-3 transition focus-within:border-emerald-400 focus-within:bg-white/10 focus-within:ring-4 focus-within:ring-emerald-400/15'
@@ -211,49 +190,11 @@ export default function AuthPage() {
               <p className="mb-6 mt-1 text-sm text-slate-300">
                 {mode === 'login'
                   ? 'Ingia ili uendelee na safari yako ya kujifunza.'
-                  : 'Fungua akaunti mpya na upate pointi 50 za bure.'}
+                  : 'Fungua akaunti kwa email na nywila. Taarifa za masomo utazikamilisha ukiwa ndani ya app.'}
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-3">
-              {mode === 'register' && (
-                <div className="space-y-3 rounded-2xl border border-emerald-300/20 bg-emerald-950/25 p-3">
-                  <label className={inputWrap}>
-                    <GraduationCap className="h-4 w-4 shrink-0 text-slate-400" />
-                    <input type="text" name="displayName" required minLength={3} maxLength={120} value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Jina lako kamili (Display name)" autoComplete="name" className={inputBase} />
-                  </label>
-                  <label className={inputWrap}>
-                    <span className="shrink-0 text-sm font-extrabold text-emerald-300">@</span>
-                    <input type="text" name="username" required minLength={3} maxLength={20} pattern="[a-z0-9_]{3,20}" title="Herufi ndogo, namba au underscore; herufi 3 hadi 20" value={username} onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20))} placeholder="username_ya_kipekee" autoComplete="username" aria-label="Username ya lazima na ya kipekee" className={inputBase} />
-                  </label>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <label className="block">
-                      <span className="mb-1 block px-1 text-xs font-bold text-emerald-100">Kiwango cha masomo</span>
-                      <select value={studyLevel} onChange={(e) => { const value = e.target.value as 'O_LEVEL' | 'A_LEVEL' | 'UNIVERSITY'; setStudyLevel(value); setSchoolId(''); setUniversityId(''); setOtherInstitutionName(''); setFormOrYear('') }} className="w-full rounded-xl border border-white/15 bg-[#121826] px-3 py-3 text-sm text-white outline-none focus:border-emerald-400">
-                        <option value="O_LEVEL">Sekondari — O-Level</option>
-                        <option value="A_LEVEL">High School — A-Level</option>
-                        <option value="UNIVERSITY">Chuo / University</option>
-                      </select>
-                    </label>
-                    <label className="block">
-                      <span className="mb-1 block px-1 text-xs font-bold text-emerald-100">{studyLevel === 'UNIVERSITY' ? 'Mwaka wa masomo (hiari)' : 'Kidato (hiari)'}</span>
-                      <input value={formOrYear} onChange={(e) => setFormOrYear(e.target.value.slice(0, 30))} maxLength={30} placeholder={studyLevel === 'UNIVERSITY' ? 'Mfano: Mwaka wa 2' : 'Mfano: Form IV'} className="w-full rounded-xl border border-white/15 bg-[#121826] px-3 py-3 text-sm text-white outline-none placeholder:text-slate-500 focus:border-emerald-400" />
-                    </label>
-                  </div>
-                  {studyLevel === 'UNIVERSITY' ? (
-                    <div className="space-y-2">
-                      <InstitutionSearchField kind="tertiary" label="Chuo / college / university (lazima)" value={universityId} onChange={setUniversityId} allowOther dark placeholder="Andika jina la chuo, mfano UDOM, DIT, MUHAS..." />
-                      {universityId === '__other__' && <input value={otherInstitutionName} onChange={(e) => setOtherInstitutionName(e.target.value.slice(0, 180))} required minLength={2} maxLength={180} placeholder="Andika jina la chuo chako" className="w-full rounded-xl border border-white/15 bg-[#121826] px-3 py-3 text-sm text-white outline-none placeholder:text-slate-500 focus:border-emerald-400" />}
-                    </div>
-                  ) : (
-                    <div className="space-y-2">
-                      <InstitutionSearchField kind="school" label={studyLevel === 'A_LEVEL' ? 'High school / sekondari (lazima)' : 'Shule ya sekondari (lazima)'} value={schoolId} onChange={setSchoolId} allowOther dark placeholder="Andika jina la shule, mfano Ilboru, Tabora Boys..." />
-                      {schoolId === '__other__' && <input value={otherInstitutionName} onChange={(e) => setOtherInstitutionName(e.target.value.slice(0, 180))} required minLength={2} maxLength={180} placeholder="Andika jina la shule yako" className="w-full rounded-xl border border-white/15 bg-[#121826] px-3 py-3 text-sm text-white outline-none placeholder:text-slate-500 focus:border-emerald-400" />}
-                    </div>
-                  )}
-                  <p className="px-1 text-[11px] leading-5 text-slate-400">Jaza jina lako kamili, kisha username ya kipekee. Shule/chuo ni lazima. Official Community ya shule/chuo chako ni ya wanafunzi walioweka taasisi hiyo; Maswali na Majibu na Study Groups zinabaki wazi kwa wanafunzi wote.</p>
-                </div>
-              )}
               <>
                 <label className={inputWrap}>
                   <Mail className="h-4 w-4 shrink-0 text-slate-400" />
@@ -273,6 +214,21 @@ export default function AuthPage() {
                 {loading ? 'Subiri...' : (mode === 'login' ? 'Ingia' : 'Jisajili')}
               </button>
             </form>
+
+            <div className="my-4 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
+              <span className="h-px flex-1 bg-white/15" />
+              <span>Au endelea na</span>
+              <span className="h-px flex-1 bg-white/15" />
+            </div>
+            <button
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={loading}
+              className="flex w-full items-center justify-center gap-3 rounded-xl border border-white/20 bg-white px-4 py-3 text-sm font-bold text-slate-800 shadow-lg transition hover:bg-slate-100 disabled:opacity-60"
+            >
+              <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-lg font-black text-[#4285F4]">G</span>
+              Endelea na Google
+            </button>
 
             {error && (
               <p className="anim-scale-in mt-3 rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-300">
