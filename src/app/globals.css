@@ -1595,3 +1595,18 @@ html.dark .sn-chat-message-bubble-other > p.whitespace-pre-wrap {
     isolation: isolate;
   }
 }
+
+
+/* Clear, gently animated photography for SmartNekam's shared page banners. */
+.sn-hero-photo {
+  filter: saturate(1.14) contrast(1.06) brightness(1.07);
+  transform-origin: center center;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sn-hero-photo {
+    animation: none !important;
+    transform: none !important;
+  }
+}
