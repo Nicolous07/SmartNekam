@@ -52,14 +52,7 @@ export async function updateSession(request: NextRequest) {
     (profile.level !== 'UNIVERSITY' || (typeof profile.course === 'string' && profile.course.trim().length > 0))
   )
 
-  if (path === '/onboarding' && profileComplete) {
-    const [availableSubjects, selectedSubjects] = await Promise.all([
-      supabase.from('subjects').select('id', { count: 'exact', head: true }).eq('level', profile.level),
-      supabase.from('profile_subjects').select('subject_id', { count: 'exact', head: true }).eq('profile_id', user.id),
-    ])
-    const subjectsAreComplete = (availableSubjects.count ?? 0) === 0 || (selectedSubjects.count ?? 0) > 0
-    if (subjectsAreComplete) return redirectTo('/dashboard')
-  }
+  if (path === '/onboarding' && profileComplete) return redirectTo('/dashboard')
   if (path.startsWith('/auth')) return redirectTo('/dashboard')
   if (path.startsWith('/admin') && !isStaffUser(profile.role, user.email)) return redirectTo('/dashboard')
   return response
