@@ -119,6 +119,7 @@ export default function AppNavbar({ profile, isAdmin = false }: { profile: NavPr
   const [notificationOpen, setNotificationOpen] = useState(false)
   const [notificationRows, setNotificationRows] = useState<NotificationPreview[]>([])
   const [notificationsLoading, setNotificationsLoading] = useState(false)
+  const [notificationError, setNotificationError] = useState('')
   const [navHidden, setNavHidden] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
@@ -126,7 +127,7 @@ export default function AppNavbar({ profile, isAdmin = false }: { profile: NavPr
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
 
   useEffect(() => { setNavHidden(false); setMoreOpen(false); setNotificationOpen(false) }, [pathname])
-  const loadNotifications = useCallback(async (showLoading = false) => {
+  const loadNotifications = useCallback(async (showLoading = false, markVisibleAsRead = false) => {
     if (showLoading) setNotificationsLoading(true)
     try {
       const [countResult, recentResult] = await Promise.all([
@@ -140,12 +141,40 @@ export default function AppNavbar({ profile, isAdmin = false }: { profile: NavPr
           .order('created_at', { ascending: false })
           .limit(8),
       ])
-      if (!countResult.error && typeof countResult.count === 'number') {
-        setUnreadNotifications(countResult.count)
+
+      let rows = recentResult.error ? [] : (recentResult.data ?? []) as NotificationPreview[]
+      let unreadCount: number | null = countResult.error ? null : (countResult.count ?? 0)
+
+      // Opening the drawer means these preview notifications have been seen.
+      // Persist that state before showing the rows as read or changing the badge.
+      if (markVisibleAsRead && !recentResult.error) {
+        const visibleUnreadIds = rows.filter((row) => !row.is_read).map((row) => row.id)
+        if (visibleUnreadIds.length) {
+          const { data: markedRows, error: markError } = await supabase
+            .from('notifications')
+            .update({ is_read: true, read_at: new Date().toISOString() })
+            .eq('user_id', profile.id)
+            .eq('is_read', false)
+            .in('id', visibleUnreadIds)
+            .select('id')
+
+          if (!markError) {
+            const markedIds = new Set((markedRows ?? []).map((row) => row.id))
+            rows = rows.map((row) => markedIds.has(row.id) ? { ...row, is_read: true } : row)
+
+            const refreshedCount = await supabase.from('notifications')
+              .select('id', { count: 'exact', head: true })
+              .eq('user_id', profile.id)
+              .eq('is_read', false)
+            unreadCount = refreshedCount.error
+              ? Math.max(0, (unreadCount ?? 0) - markedIds.size)
+              : (refreshedCount.count ?? 0)
+          }
+        }
       }
-      if (!recentResult.error) {
-        setNotificationRows((recentResult.data ?? []) as NotificationPreview[])
-      }
+
+      if (!recentResult.error) setNotificationRows(rows)
+      if (unreadCount !== null) setUnreadNotifications(unreadCount)
     } finally {
       if (showLoading) setNotificationsLoading(false)
     }
@@ -153,20 +182,31 @@ export default function AppNavbar({ profile, isAdmin = false }: { profile: NavPr
 
   function openNotifications() {
     setMoreOpen(false)
+    setNotificationError('')
     setNotificationOpen(true)
-    void loadNotifications(true)
+    void loadNotifications(true, true)
   }
 
   async function openNotification(row: NotificationPreview) {
-    setNotificationOpen(false)
-    setNotificationRows((current) => current.map((item) => item.id === row.id ? { ...item, is_read: true } : item))
     if (!row.is_read) {
-      setUnreadNotifications((count) => Math.max(0, count - 1))
-      void supabase.from('notifications')
+      const { data, error } = await supabase
+        .from('notifications')
         .update({ is_read: true, read_at: new Date().toISOString() })
         .eq('id', row.id)
         .eq('user_id', profile.id)
+        .eq('is_read', false)
+        .select('id,is_read')
+        .maybeSingle()
+
+      if (error || data?.is_read !== true) {
+        setNotificationError('Imeshindikana kuhifadhi hali ya taarifa. Jaribu tena.')
+        return
+      }
+      setUnreadNotifications((count) => Math.max(0, count - 1))
     }
+
+    setNotificationRows((current) => current.map((item) => item.id === row.id ? { ...item, is_read: true } : item))
+    setNotificationOpen(false)
     router.push(notificationTarget(row))
   }
 
@@ -308,6 +348,7 @@ export default function AppNavbar({ profile, isAdmin = false }: { profile: NavPr
               </button>
             </header>
             <PushNotificationSetup variant="compact" />
+            {notificationError && <p role="alert" className="border-b border-rose-200 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">{notificationError}</p>}
             <div className="min-h-0 flex-1 overflow-y-auto p-2">
               {notificationsLoading ? (
                 <p className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">Inapakia taarifa...</p>
