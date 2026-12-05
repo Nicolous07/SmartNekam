@@ -29,16 +29,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     (profile.level !== 'UNIVERSITY' || profile.course?.trim().length)
   )
 
-  let profileComplete = profileHasRequiredBasics
-  if (profileComplete && profile.level) {
-    const [availableSubjects, selectedSubjects] = await Promise.all([
-      supabase.from('subjects').select('id', { count: 'exact', head: true }).eq('level', profile.level),
-      supabase.from('profile_subjects').select('subject_id', { count: 'exact', head: true }).eq('profile_id', user.id),
-    ])
-    if ((availableSubjects.count ?? 0) > 0 && (selectedSubjects.count ?? 0) === 0) {
-      profileComplete = false
-    }
-  }
+  const profileComplete = profileHasRequiredBasics
 
   const { data: appPreferences } = await supabase
     .from('user_app_preferences')
