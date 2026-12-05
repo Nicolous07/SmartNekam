@@ -5,10 +5,10 @@ import { useDataSaver } from '@/components/data-saver/DataSaverProvider'
 import { PAGE_IMAGES, type ImageKey } from '@/lib/images'
 
 const TONES = {
-  emerald: 'from-emerald-950/90 via-emerald-900/65 to-emerald-700/30',
-  teal: 'from-teal-950/90 via-teal-900/65 to-teal-700/30',
-  indigo: 'from-indigo-950/90 via-indigo-900/65 to-indigo-700/30',
-  amber: 'from-amber-950/90 via-amber-900/65 to-amber-700/30',
+  emerald: 'from-emerald-950/62 via-emerald-900/40 to-emerald-700/20',
+  teal: 'from-teal-950/62 via-teal-900/40 to-teal-700/20',
+  indigo: 'from-indigo-950/62 via-indigo-900/40 to-indigo-700/20',
+  amber: 'from-amber-950/62 via-amber-900/40 to-amber-700/20',
 } as const
 
 // Bango la picha lenye maandishi juu yake. Linatumia animation za globals.css (anim-*).
@@ -34,7 +34,7 @@ export default function PageHero({
         alt=""
         fill
         sizes="(min-width: 1152px) 1152px, 100vw"
-        className="anim-ken-burns object-cover"
+        className="sn-hero-photo anim-ken-burns object-cover"
         style={{ objectPosition: img.position }}
       />
       <div className={`absolute inset-0 bg-gradient-to-r ${TONES[tone]}`} />
