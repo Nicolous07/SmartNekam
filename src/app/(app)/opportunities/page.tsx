@@ -22,6 +22,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
   const sp = await searchParams
   const active = TABS.some(t => t.key === sp.tab) ? sp.tab! : 'scholarships'
   const queryText = (sp.q ?? '').trim().slice(0, 100)
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Dar_es_Salaam', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/auth')
@@ -35,7 +36,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
   if (['scholarships','competitions','internships','saved'].includes(active)) {
     const types = active === 'scholarships' ? ['scholarship','loan'] : active === 'competitions' ? ['competition'] : active === 'internships' ? ['internship','job','graduate_programme','volunteering'] : null
     if (active !== 'saved' || savedIds.length) {
-      let request = supabase.from('opportunities').select('id,type,title,sponsor,description,level,field,funding_type,amount,country,location,deadline,eligibility,source_url,application_url,verified,status,created_at').eq('status','active').order('deadline',{ascending:true,nullsFirst:false}).limit(60)
+      let request = supabase.from('opportunities').select('id,type,title,sponsor,description,level,field,funding_type,amount,country,location,deadline,eligibility,source_url,application_url,verified,status,created_at').eq('status','active').or(`deadline.is.null,deadline.gte.${today}`).order('deadline',{ascending:true,nullsFirst:false}).limit(60)
       if (types) request = request.in('type',types)
       if (active === 'saved') request = request.in('id',savedIds)
       if (queryText) request = request.or(`title.ilike.%${queryText.replace(/[%_]/g,'')}%,sponsor.ilike.%${queryText.replace(/[%_]/g,'')}%,field.ilike.%${queryText.replace(/[%_]/g,'')}%`)
@@ -47,7 +48,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
   let programmes: Programme[] = []
   let universityNames = new Map<string,string>()
   if (active === 'universities') {
-    let programmeQuery = supabase.from('university_programmes').select('id,university_id,programme_name,award,field_of_study,entry_requirements,application_deadline,tuition_fee,currency').eq('status','active').order('programme_name').limit(60)
+    let programmeQuery = supabase.from('university_programmes').select('id,university_id,programme_name,award,field_of_study,entry_requirements,application_deadline,tuition_fee,currency').eq('status','active').or(`application_deadline.is.null,application_deadline.gte.${today}`).order('programme_name').limit(60)
     if (queryText) programmeQuery = programmeQuery.ilike('programme_name', `%${queryText.replace(/[%_]/g,'')}%`)
     const [programmeRes, universityRes] = await Promise.all([programmeQuery, supabase.from('universities').select('id,name').order('name')])
     programmes = (programmeRes.data ?? []) as Programme[]
