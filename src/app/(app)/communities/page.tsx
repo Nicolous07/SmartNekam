@@ -21,10 +21,16 @@ const levelLabel: Record<string, string> = { O_LEVEL: 'O-Level', A_LEVEL: 'A-Lev
 
 export default async function CommunitiesPage({ searchParams }: { searchParams: Promise<{ tab?: string; create?: string; q?: string }> }) {
   const sp = await searchParams
-  const active = TABS.some((t) => t.key === sp.tab) ? sp.tab! : 'qa'
+  const requestedTab = sp.tab
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/auth')
+  const [eventCount, liveCount] = await Promise.all([
+    supabase.from('community_events').select('id', { count: 'exact', head: true }).eq('status', 'active'),
+    supabase.from('live_sessions').select('id', { count: 'exact', head: true }).in('status', ['scheduled', 'live']),
+  ])
+  const visibleTabs = TABS.filter((tab) => tab.key !== 'channels' && (tab.key !== 'events' || (eventCount.count ?? 0) + (liveCount.count ?? 0) > 0))
+  const active = visibleTabs.some((tab) => tab.key === requestedTab) ? requestedTab! : 'qa'
   // Pakia data ya tab iliyofunguliwa tu; tabs nyingine hazihitaji maombi ya database mapema.
   const [profileRes, subjectsRes, groupsRes, membershipRes, questionsRes, ownQuestionsRes, mentorsRes, eventsRes, livesRes, appPreferencesRes] = await Promise.all([
     active === 'mentors' ? supabase.from('profiles').select('full_name,level').eq('id', user.id).maybeSingle() : Promise.resolve(null),
@@ -61,7 +67,7 @@ export default async function CommunitiesPage({ searchParams }: { searchParams: 
   return <div className="mx-auto max-w-6xl space-y-5">
     <section className="geometric-hero isolate relative overflow-hidden rounded-3xl p-5 text-white sm:p-7" data-low-data-mode={lowDataMode}><Image src="/images/reference-home-feed.webp" alt="Wanafunzi wakijifunza pamoja kwenye darasa la kidijitali" fill sizes="(max-width: 768px) 100vw, 1200px" className="sn-hero-photo anim-ken-burns absolute inset-0 z-0 object-cover object-center opacity-100"/><div className="absolute inset-0 z-[1] bg-gradient-to-r from-[#0B0F1A]/62 via-[#0B0F1A]/42 to-[#0B0F1A]/18"/><div className="relative z-10"><p className="text-xs font-extrabold uppercase tracking-[0.18em] text-violet-200">Smart Community</p><h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">Jamii ya wanafunzi</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-100">Uliza maswali, pata majibu, jiunge na study groups na ungana na mentors wa masomo na career.</p></div><Users className="absolute -bottom-5 -right-4 z-[2] h-36 w-36 text-white/10" /></section>
     <CommunityActions subjects={subjects} initialCreate={sp.create ?? ''} />
-    <nav className="flex gap-2 overflow-x-auto pb-1">{TABS.map(({ key, label, icon: Icon }) => <Link key={key} href={`/communities?tab=${key}`} className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-extrabold transition ${active === key ? 'bg-emerald-600 text-white' : 'geometric-card text-slate-600 hover:text-emerald-700 dark:text-slate-200'}`}><Icon className="h-4 w-4" />{label}</Link>)}</nav>
+    <nav className="flex gap-2 overflow-x-auto pb-1">{visibleTabs.map(({ key, label, icon: Icon }) => <Link key={key} href={`/communities?tab=${key}`} className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-extrabold transition ${active === key ? 'bg-emerald-600 text-white' : 'geometric-card text-slate-600 hover:text-emerald-700 dark:text-slate-200'}`}><Icon className="h-4 w-4" />{label}</Link>)}</nav>
 
     {active === 'qa' && <section className="geometric-card overflow-hidden">
       <div className="flex items-center justify-between border-b border-emerald-100 px-4 py-3 dark:border-slate-800"><div><h2 className="font-heading text-lg font-extrabold text-slate-950 dark:text-white">Q&amp;A · Maswali yako kwanza</h2><p className="text-xs text-slate-500 dark:text-slate-400">Maswali yako yanaonekana juu; kisha maswali ya wanafunzi wengine.</p></div><span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">{questions.length} maswali</span></div>
