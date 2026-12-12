@@ -29,7 +29,7 @@ function levelLabel(level: string | null) {
 const shortcuts = [
   { href: '/library', icon: Library, title: 'Maktaba ya Masomo', text: 'Notes, vitabu na past papers', tone: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' },
   { href: '/communities?tab=groups', icon: Users, title: 'Study Groups', text: 'Jiunge na wenzako', tone: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300' },
-  { href: '/learn', icon: GraduationCap, title: 'Jifunze', text: 'Kozi, quizzes na flashcards', tone: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300' },
+  { href: '/learn', icon: GraduationCap, title: 'Jifunze', text: 'Kozi na mazoezi ya masomo', tone: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300' },
   { href: '/opportunities', icon: Briefcase, title: 'Fursa', text: 'Scholarships na internships', tone: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300' },
 ]
 
@@ -45,7 +45,7 @@ export default async function DashboardPage() {
     supabase.from('notes').select('id,title,description,level,created_at,subject_id').eq('status', 'approved').order('created_at', { ascending: false }).limit(4),
     supabase.from('past_papers').select('id,title,level,year,exam_type,created_at,subject_id').eq('status', 'approved').order('created_at', { ascending: false }).limit(3),
     supabase.from('questions').select('id,title,body,created_at,upvotes,subject_id,status').in('status', ['open', 'resolved']).is('school_id', null).is('university_id', null).order('created_at', { ascending: false }).limit(5),
-    supabase.from('opportunities').select('id,title,sponsor,type,deadline,verified,created_at,description').eq('status', 'active').order('deadline', { ascending: true, nullsFirst: false }).limit(4),
+    supabase.from('opportunities').select('id,title,sponsor,type,deadline,verified,created_at,description').eq('status', 'active').or(`deadline.is.null,deadline.gte.${today}`).order('deadline', { ascending: true, nullsFirst: false }).limit(4),
     supabase.from('courses').select('id,title,description,level,access_type,estimated_minutes,created_at').eq('status', 'published').order('created_at', { ascending: false }).limit(3),
     supabase.from('daily_challenges').select('challenge_date,quiz_id').eq('challenge_date', today).maybeSingle(),
     supabase.from('quiz_attempts').select('id,status,score,total_marks,xp_awarded').eq('user_id', user.id).eq('challenge_date', today).maybeSingle(),
