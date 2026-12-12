@@ -83,7 +83,7 @@ export default async function ProfilePage() {
 
     <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><Stat icon={<Sparkles className="h-5 w-5"/>} title="Jumla ya XP" value={Number(profile.xp).toLocaleString()} tone="amber"/><Stat icon={<Wallet className="h-5 w-5"/>} title="Coins" value={Number(profile.coins).toLocaleString()} tone="violet"/><Stat icon={<Flame className="h-5 w-5"/>} title="Streak ya sasa" value={`${profile.streak} siku`} tone="orange"/><Stat icon={<Trophy className="h-5 w-5"/>} title="Streak bora" value={`${profile.longest_streak} siku`} tone="orange"/></section>
 
-    <section className="grid gap-4 lg:grid-cols-2">
+    {certificates.length > 0 && <section className="grid gap-4 lg:grid-cols-2">
       <div className="geometric-card p-5">
         <div className="flex items-center justify-between">
           <div>
@@ -109,9 +109,9 @@ export default async function ProfilePage() {
           <p className="mt-5 text-sm text-slate-500">Bado huna cheti. Vyeti vitaonekana baada ya kukamilisha shughuli zinazostahili au mashindano.</p>
         )}
       </div>
-    </section>
+    </section>}
 
-    <section className="geometric-card p-5"><div className="flex items-center justify-between gap-3"><div><h2 className="font-heading text-lg font-extrabold text-slate-950 dark:text-white">Beji na achievements</h2><p className="mt-1 text-xs text-slate-500">Mafanikio yaliyotolewa kwenye akaunti yako.</p></div><Trophy className="h-6 w-6 text-amber-500"/></div>{achievements.length?<div className="mt-4 grid gap-2 sm:grid-cols-2">{achievements.map(a=>{const item=Array.isArray(a.achievements)?a.achievements[0]:a.achievements;return <div key={a.id} className="flex items-center gap-3 rounded-xl border border-emerald-100 p-3 dark:border-slate-800"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-200"><Award className="h-5 w-5"/></span><div><p className="font-bold text-slate-900 dark:text-white">{item?.name_sw??item?.name_en??'Achievement'}</p><p className="text-xs text-slate-500">+{item?.xp_reward??0} XP</p></div></div>})}</div>:<p className="mt-4 text-sm text-slate-500">Achievements zitajitokeza hapa zinapotolewa na mfumo.</p>}</section>
+    {achievements.length > 0 && <section className="geometric-card p-5"><div className="flex items-center justify-between gap-3"><div><h2 className="font-heading text-lg font-extrabold text-slate-950 dark:text-white">Beji na achievements</h2><p className="mt-1 text-xs text-slate-500">Mafanikio yaliyotolewa kwenye akaunti yako.</p></div><Trophy className="h-6 w-6 text-amber-500"/></div>{achievements.length?<div className="mt-4 grid gap-2 sm:grid-cols-2">{achievements.map(a=>{const item=Array.isArray(a.achievements)?a.achievements[0]:a.achievements;return <div key={a.id} className="flex items-center gap-3 rounded-xl border border-emerald-100 p-3 dark:border-slate-800"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-200"><Award className="h-5 w-5"/></span><div><p className="font-bold text-slate-900 dark:text-white">{item?.name_sw??item?.name_en??'Achievement'}</p><p className="text-xs text-slate-500">+{item?.xp_reward??0} XP</p></div></div>})}</div>}</section>}
 
     <ProfileSettingsPanel userId={user.id} fullName={profile.full_name??''} username={profile.username??''} bio={profile.bio??''} avatarUrl={profile.avatar_url??null} coverUrl={profile.cover_url??null} level={profile.level} formOrYear={profile.form_or_year} combination={profile.combination} course={profile.course} region={profile.region} showOnLeaderboard={Boolean(profile.show_on_leaderboard)} languageCode={prefsRes.data?.language_code??'sw'} lowDataMode={prefsRes.data ? Boolean(prefsRes.data.low_data_mode) : true} profileVisibility={privacyRes.data?.profile_visibility??'community'}/>
 
