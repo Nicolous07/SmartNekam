@@ -12,8 +12,9 @@ export default async function OpportunityDetailPage({ params }: { params:Promise
   const supabase=await createClient()
   const {data:{user}}=await supabase.auth.getUser()
   if(!user) redirect('/auth')
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Dar_es_Salaam', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
   const [{data:o},{data:saved}] = await Promise.all([
-    supabase.from('opportunities').select('id,type,title,sponsor,description,level,field,funding_type,amount,country,location,deadline,eligibility,documents,source_url,application_url,verified,status,created_at').eq('id',id).eq('status','active').maybeSingle(),
+    supabase.from('opportunities').select('id,type,title,sponsor,description,level,field,funding_type,amount,country,location,deadline,eligibility,documents,source_url,application_url,verified,status,created_at').eq('id',id).eq('status','active').or(`deadline.is.null,deadline.gte.${today}`).maybeSingle(),
     supabase.from('saved_opportunities').select('opportunity_id').eq('user_id',user.id).eq('opportunity_id',id).maybeSingle(),
   ])
   if(!o) notFound()
