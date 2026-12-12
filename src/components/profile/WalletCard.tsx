@@ -1,9 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Wallet, Crown, Gift, Copy, Check, CreditCard } from 'lucide-react'
+import { Wallet, Crown, Gift, Copy, Check } from 'lucide-react'
 import { getLevel } from '@/lib/levels'
-import { SMARTNEKAM_PAYMENTS_ENABLED } from '@/lib/payments/feature'
 
 export default function WalletCard({
   points,
@@ -101,16 +100,6 @@ export default function WalletCard({
           </div>
         )}
 
-        {SMARTNEKAM_PAYMENTS_ENABLED && <>
-        {/* Kununua pointi */}
-        <button
-          type="button"
-          disabled
-          className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 py-3 text-sm font-semibold text-slate-400 dark:border-slate-700"
-        >
-          <CreditCard className="h-4 w-4" /> Nunua EduPoints (M-Pesa, Tigo Pesa) · Inakuja hivi karibuni
-        </button>
-        </>}
       </div>
     </section>
   )

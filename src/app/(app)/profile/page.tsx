@@ -8,7 +8,6 @@ import ThemeToggle from '@/components/layout/ThemeToggle'
 import ProfileSettingsPanel from '@/components/profile/ProfileSettingsPanel'
 import ImageLightbox from '@/components/ui/ImageLightbox'
 import { isStaffUser } from '@/lib/admin'
-import { SMARTNEKAM_PAYMENTS_ENABLED } from '@/lib/payments/feature'
 
 const ROLE_LABELS: Record<string,string> = { student:'Mwanafunzi', mentor:'Mentor', teacher:'Mwalimu / Tutor', school_admin:'Msimamizi wa shule', parent:'Mzazi', moderator:'Moderator', super_admin:'Super Admin' }
 const LEVEL_LABELS: Record<string,string> = { O_LEVEL:'O-Level', A_LEVEL:'A-Level', UNIVERSITY:'University' }
@@ -20,13 +19,12 @@ export default async function ProfilePage() {
   if (!user) redirect('/auth')
   const { data: profile } = await supabase.from('profiles').select('id,full_name,username,bio,avatar_url,cover_url,institution_name,email,role,level,form_or_year,school_id,university_id,combination,course,region,xp,coins,streak,longest_streak,referral_code,created_at,show_on_leaderboard').eq('id',user.id).maybeSingle()
   if (!profile) redirect('/onboarding')
-  const [schoolRes,universityRes,subjectRes,prefsRes,privacyRes,walletRes,certRes,achievementRes] = await Promise.all([
+  const [schoolRes,universityRes,subjectRes,prefsRes,privacyRes,certRes,achievementRes] = await Promise.all([
     profile.school_id ? supabase.from('schools').select('name').eq('id',profile.school_id).maybeSingle() : Promise.resolve({data:null}),
     profile.university_id ? supabase.from('universities').select('name').eq('id',profile.university_id).maybeSingle() : Promise.resolve({data:null}),
     supabase.from('profile_subjects').select('subject_id,subjects(name)').eq('profile_id',user.id),
     supabase.from('user_app_preferences').select('language_code,low_data_mode').eq('user_id',user.id).maybeSingle(),
     supabase.from('user_privacy_settings').select('profile_visibility,show_in_leaderboards').eq('user_id',user.id).maybeSingle(),
-    supabase.from('wallet_accounts').select('id,currency,available_balance,status').eq('profile_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle(),
     supabase.from('certificates').select('id,certificate_code,title,certificate_type,status,issued_at').eq('recipient_id',user.id).order('issued_at',{ascending:false}).limit(6),
     supabase.from('user_achievements').select('id,achievement_id,awarded_at,achievements(name_sw,name_en,icon_key,xp_reward)').eq('user_id',user.id).order('awarded_at',{ascending:false}).limit(6),
   ])
@@ -86,22 +84,6 @@ export default async function ProfilePage() {
     <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><Stat icon={<Sparkles className="h-5 w-5"/>} title="Jumla ya XP" value={Number(profile.xp).toLocaleString()} tone="amber"/><Stat icon={<Wallet className="h-5 w-5"/>} title="Coins" value={Number(profile.coins).toLocaleString()} tone="violet"/><Stat icon={<Flame className="h-5 w-5"/>} title="Streak ya sasa" value={`${profile.streak} siku`} tone="orange"/><Stat icon={<Trophy className="h-5 w-5"/>} title="Streak bora" value={`${profile.longest_streak} siku`} tone="orange"/></section>
 
     <section className="grid gap-4 lg:grid-cols-2">
-      {SMARTNEKAM_PAYMENTS_ENABLED && (
-        <div id="wallet" className="geometric-card p-5">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="font-heading text-lg font-extrabold text-slate-950 dark:text-white">Wallet</h2>
-              <p className="mt-1 text-xs text-slate-500">Wallet ya malipo ya SmartNekam.</p>
-            </div>
-            <Wallet className="h-6 w-6 text-emerald-600" />
-          </div>
-          <p className="mt-5 text-3xl font-black text-slate-950 dark:text-white">
-            {Number(walletRes.data?.available_balance ?? 0).toLocaleString()} <span className="text-sm font-bold text-slate-500">{walletRes.data?.currency ?? 'TZS'}</span>
-          </p>
-          <p className="mt-1 text-xs text-slate-500">Hali: {walletRes.data?.status ?? 'Bado haijafunguliwa'}</p>
-          <Link href="/wallet" className="mt-4 inline-flex rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white">Fungua wallet</Link>
-        </div>
-      )}
       <div className="geometric-card p-5">
         <div className="flex items-center justify-between">
           <div>

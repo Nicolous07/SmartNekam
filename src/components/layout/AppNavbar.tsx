@@ -8,12 +8,11 @@ import {
   Home, Library, MessageSquare, Terminal, Briefcase,
   ShieldCheck, Search, Plus, MoreHorizontal, X, FileUp, FileText,
   Users, CircleHelp, BookMarked, CalendarDays, Trophy, Bell, UserRound,
-  Flame, BrainCircuit, Wallet,
+  Flame, BrainCircuit,
 } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
 import SearchDialog from './SearchDialog'
 import { createClient } from '@/lib/supabase/client'
-import { SMARTNEKAM_PAYMENTS_ENABLED } from '@/lib/payments/feature'
 import PushNotificationSetup from '@/components/notifications/PushNotificationSetup'
 
 export type NavProfile = {
@@ -261,7 +260,6 @@ export default function AppNavbar({ profile, isAdmin = false }: { profile: NavPr
     { href: '/learn/flashcards', label: 'Flashcards', icon: BrainCircuit },
     { href: '/applications', label: 'Maombi yangu', icon: FileText },
     { href: '/notifications', label: 'Taarifa', icon: Bell },
-    ...(SMARTNEKAM_PAYMENTS_ENABLED ? [{ href: '/wallet', label: 'Wallet', icon: Wallet }] : []),
     { href: '/profile', label: 'Profile na settings', icon: UserRound },
     ...(isAdmin ? [{ href: '/admin', label: 'Admin panel', icon: ShieldCheck }] : []),
   ]
