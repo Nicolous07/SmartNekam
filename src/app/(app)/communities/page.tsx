@@ -15,7 +15,6 @@ const TABS = [
   { key: 'events', label: 'Events & Live', icon: Video },
   { key: 'chats', label: 'Chats', icon: MessagesSquare },
   { key: 'official', label: 'Shule na Vyuo Rasmi', icon: GraduationCap },
-  { key: 'channels', label: 'Channels za Masomo', icon: MessagesSquare },
 ]
 const levelLabel: Record<string, string> = { O_LEVEL: 'O-Level', A_LEVEL: 'A-Level', UNIVERSITY: 'University' }
 
@@ -29,7 +28,7 @@ export default async function CommunitiesPage({ searchParams }: { searchParams: 
     supabase.from('community_events').select('id', { count: 'exact', head: true }).eq('status', 'active'),
     supabase.from('live_sessions').select('id', { count: 'exact', head: true }).in('status', ['scheduled', 'live']),
   ])
-  const visibleTabs = TABS.filter((tab) => tab.key !== 'channels' && (tab.key !== 'events' || (eventCount.count ?? 0) + (liveCount.count ?? 0) > 0))
+  const visibleTabs = TABS.filter((tab) => tab.key !== 'events' || (eventCount.count ?? 0) + (liveCount.count ?? 0) > 0)
   const active = visibleTabs.some((tab) => tab.key === requestedTab) ? requestedTab! : 'qa'
   // Pakia data ya tab iliyofunguliwa tu; tabs nyingine hazihitaji maombi ya database mapema.
   const [profileRes, subjectsRes, groupsRes, membershipRes, questionsRes, ownQuestionsRes, mentorsRes, eventsRes, livesRes, appPreferencesRes] = await Promise.all([
@@ -95,7 +94,7 @@ export default async function CommunitiesPage({ searchParams }: { searchParams: 
 
     {active === 'official' && <section className="space-y-5"><div className="geometric-card p-4 sm:p-5"><h2 className="text-lg font-extrabold text-slate-950 dark:text-white">Official Institution Communities</h2><p className="mt-1 text-sm text-slate-500">Tafuta shule, high school, college au university kwenye katalogi nzima iliyoingizwa Supabase. Orodha ina matokeo ya kurasa; haitazuiwa kwenye taasisi 300 za mwanzo.</p></div><InstitutionDirectory kind="school" title="Shule za Sekondari na High Schools" description="Shule zilizopo kwenye rejista ya SmartNekam. Tafuta kwa jina, au bonyeza kuonyesha taasisi zaidi."/><InstitutionDirectory kind="tertiary" title="Colleges, Vyuo na Universities" description="Vyuo vikuu pamoja na vyuo vya ufundi/TVET vilivyopatikana kwenye rejista rasmi."/></section>}
 
-    {active === 'channels' && <section className="space-y-4"><div className="geometric-card p-4"><h2 className="text-lg font-extrabold text-slate-950 dark:text-white">Course & Faculty Channels</h2><p className="mt-1 text-sm text-slate-500">Vyumba vya masomo na fani. Fungua Study Groups ili kujiunga au kuanzisha group linalolingana na channel.</p></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{[{name:'#computing-it',level:'UNIVERSITY',desc:'Programming, AI, data science na coding.'},{name:'#medicine-health',level:'UNIVERSITY',desc:'Medicine, nursing na health sciences.'},{name:'#engineering',level:'UNIVERSITY',desc:'Engineering, practicals na lab manuals.'},{name:'#business-economics',level:'UNIVERSITY',desc:'Business, economics na entrepreneurship.'},{name:'#law',level:'UNIVERSITY',desc:'Law, legal studies na discussion.'},{name:'#form-4-csee',level:'O_LEVEL',desc:'CSEE revision, past papers na majibu.'},{name:'#a-level-pcb',level:'A_LEVEL',desc:'Physics, Chemistry na Biology.'},{name:'#a-level-pcm',level:'A_LEVEL',desc:'Physics, Chemistry na Mathematics.'},{name:'#a-level-egm',level:'A_LEVEL',desc:'Economics, Geography na Mathematics.'}].map((channel) => <article key={channel.name} className="geometric-card p-4"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 font-black text-violet-700 dark:bg-violet-950 dark:text-violet-300">#</span><div><h3 className="font-extrabold text-slate-950 dark:text-white">{channel.name}</h3><p className="text-xs text-slate-500">{levelLabel[channel.level]}</p></div></div><p className="mt-3 text-sm text-slate-600 dark:text-slate-300">{channel.desc}</p><Link href={`/communities?tab=groups&level=${channel.level}`} className="mt-4 inline-flex rounded-xl bg-violet-600 px-3 py-2 text-xs font-bold text-white">Tafuta group la channel</Link></article>)}</div></section>}
+
   </div>
 }
 function Empty({ title, text }: { title: string; text: string }) { return <div className="geometric-card px-6 py-10 text-center sm:col-span-2 xl:col-span-3"><Users className="mx-auto h-9 w-9 text-emerald-600" /><h2 className="mt-3 font-extrabold text-slate-950 dark:text-white">{title}</h2><p className="mt-1 text-sm text-slate-500">{text}</p></div> }
