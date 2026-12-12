@@ -3,10 +3,13 @@
 import { useRef, type ReactNode, type TouchEvent } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 
+// Keep this order aligned with the main SmartNekam navigation.
 const ROUTES = [
   { href: '/dashboard', label: 'Home' },
-  { href: '/learn', label: 'Learn' },
+  { href: '/library', label: 'Library' },
   { href: '/communities', label: 'Jamii' },
+  { href: '/learn', label: 'Learn' },
+  { href: '/opportunities', label: 'Fursa' },
   { href: '/profile', label: 'Profile' },
 ]
 
@@ -19,7 +22,7 @@ function routeIndex(pathname: string) {
 function ignoreSwipe(target: EventTarget | null) {
   if (!(target instanceof Element)) return true
   return Boolean(target.closest(
-    'input,textarea,select,[role="dialog"],[data-swipe-ignore],.overflow-x-auto,.overflow-x-scroll,.no-swipe-nav'
+    'input,textarea,select,[contenteditable="true"],video,audio,iframe,[role="dialog"],[role="slider"],[data-swipe-ignore],.overflow-x-auto,.overflow-x-scroll,.no-swipe-nav'
   ))
 }
 
@@ -44,7 +47,7 @@ export default function MobileSwipeNavigation({ children }: { children: ReactNod
     if (Date.now() - origin.at > 850) return
     const dx = touch.clientX - origin.x
     const dy = touch.clientY - origin.y
-    if (Math.abs(dx) < 85 || Math.abs(dy) > 58 || Math.abs(dx) < Math.abs(dy) * 1.45) return
+    if (Math.abs(dx) < 68 || Math.abs(dy) > 60 || Math.abs(dx) < Math.abs(dy) * 1.35) return
     const current = routeIndex(pathname)
     if (current < 0) return
     const next = Math.max(0, Math.min(ROUTES.length - 1, current + (dx < 0 ? 1 : -1)))
