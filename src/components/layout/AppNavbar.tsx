@@ -7,8 +7,8 @@ import { usePathname, useRouter } from 'next/navigation'
 import {
   Home, Library, MessageSquare, Terminal, Briefcase,
   ShieldCheck, Search, Plus, MoreHorizontal, X, FileUp, FileText,
-  Users, CircleHelp, BookMarked, CalendarDays, Trophy, Bell, UserRound,
-  Flame, BrainCircuit,
+  Users, CircleHelp, CalendarDays, Trophy, Bell, UserRound,
+  Flame,
 } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
 import SearchDialog from './SearchDialog'
@@ -56,7 +56,6 @@ const QUICK_CREATE = [
   { label: 'Pakia notes au past paper', desc: 'Shiriki nyenzo za masomo', icon: FileUp, href: '/library/upload' },
   { label: 'Tengeneza study group', desc: 'Soma pamoja na wenzako', icon: Users, href: '/communities?tab=groups' },
   { label: 'Uliza swali', desc: 'Pata msaada wa kitaaluma', icon: CircleHelp, href: '/communities?tab=qa&create=question' },
-  { label: 'Tengeneza flashcards', desc: 'Rudia kwa kadi', icon: BookMarked, href: '/learn/flashcards' },
   { label: 'Panga ratiba', desc: 'Panga muda wa kujisomea', icon: CalendarDays, href: '/learn/planner' },
   { label: 'Tafuta fursa', desc: 'Scholarships na internships', icon: Trophy, href: '/opportunities' },
 ]
@@ -257,7 +256,6 @@ export default function AppNavbar({ profile, isAdmin = false }: { profile: NavPr
     { href: '/opportunities', label: 'Fursa na scholarships', icon: Briefcase },
     { href: '/learn/daily-challenge', label: 'Daily Challenge', icon: Flame },
     { href: '/learn/planner', label: 'Study Planner', icon: CalendarDays },
-    { href: '/learn/flashcards', label: 'Flashcards', icon: BrainCircuit },
     { href: '/applications', label: 'Maombi yangu', icon: FileText },
     { href: '/notifications', label: 'Taarifa', icon: Bell },
     { href: '/profile', label: 'Profile na settings', icon: UserRound },
