@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Heart, MessageCircle, Share2, Send, Loader2, Check, CornerDownRight, X, FileText, FileImage, Download, Pin, Megaphone } from 'lucide-react'
+import { Heart, MessageCircle, Share2, Send, Loader2, Check, CornerDownRight, X, FileText, FileImage, Download, UserPlus, Pin, Megaphone } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import RichContent from '@/components/posts/RichContent'
 import { AutoFeedVideo } from '@/components/posts/AutoFeedMedia'
@@ -101,7 +101,7 @@ function Avatar({ name, url, size = 'h-11 w-11' }: { name: string; url: string |
 }
 
 
-type PostActionRailProps = {
+type PostActionDockProps = {
   authorName: string
   avatarUrl: string | null
   canFollow: boolean
@@ -117,10 +117,9 @@ type PostActionRailProps = {
   shares: number
   copied: boolean
   onShare: () => void
-  overlay?: boolean
 }
 
-function PostActionRail({
+function PostActionDock({
   authorName,
   avatarUrl,
   canFollow,
@@ -136,46 +135,58 @@ function PostActionRail({
   shares,
   copied,
   onShare,
-  overlay = true,
-}: PostActionRailProps) {
+}: PostActionDockProps) {
+  const actionClass = 'flex w-full items-center gap-2 rounded-xl px-1.5 py-1.5 text-left transition hover:bg-white/10 active:scale-[0.98]'
+  const iconClass = 'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg'
+
   return (
-    <aside aria-label="Vitendo vya post" className={overlay ? "absolute bottom-3 right-2 z-20 flex flex-col items-center gap-3.5" : "relative flex flex-col items-center gap-3.5"}>
+    <aside aria-label="Vitendo vya video" className="absolute bottom-3 right-3 z-20 flex w-[116px] flex-col gap-1 rounded-2xl border border-white/15 bg-[#0B0F1A]/90 p-2 shadow-2xl shadow-slate-950/40 backdrop-blur-xl">
+      <span className="px-1 pb-1 text-[8px] font-black uppercase tracking-[0.16em] text-indigo-200/80">SN · Video</span>
       {canFollow && (
-        <button type="button" onClick={onFollow} disabled={followBusy} aria-pressed={followingAuthor} aria-label={followingAuthor ? 'Acha kumfuatilia mtumiaji' : 'Mfuatilie mtumiaji'} className="group flex flex-col items-center gap-1 disabled:opacity-60">
-          <span className="relative flex h-11 w-11 items-center justify-center overflow-visible rounded-full border-2 border-white bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-black text-white shadow-lg">
-            <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full">
+        <button type="button" onClick={onFollow} disabled={followBusy} aria-pressed={followingAuthor} aria-label={followingAuthor ? 'Acha kumfuatilia mtumiaji' : 'Mfuatilie mtumiaji'} className={`${actionClass} disabled:opacity-60`}>
+          <span className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-visible rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-[10px] font-black text-white">
+            <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-xl">
               {avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={avatarUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
               ) : initials(authorName)}
             </span>
-            <span className={`absolute -bottom-1.5 left-1/2 flex h-5 min-w-5 -translate-x-1/2 items-center justify-center rounded-full border-2 border-white px-1 text-[11px] font-black text-white shadow ${followingAuthor ? 'bg-emerald-500' : 'bg-rose-500'}`}>
+            <span className={`absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full border border-[#0B0F1A] text-[10px] font-black text-white ${followingAuthor ? 'bg-emerald-500' : 'bg-rose-500'}`}>
               {followingAuthor ? '✓' : '+'}
             </span>
           </span>
-          <span className="text-[10px] font-extrabold text-white [text-shadow:0_1px_4px_rgba(0,0,0,.9)]">{followingAuthor ? 'Unafuata' : 'Fuata'}</span>
+          <span className="min-w-0 flex-1 truncate text-[10px] font-extrabold text-white">{followingAuthor ? 'Unafuata' : 'Fuata'}</span>
         </button>
       )}
 
-      <button type="button" onClick={onLike} aria-pressed={liked} aria-label="Penda post" className="flex flex-col items-center gap-1 active:scale-90">
-        <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-slate-950/55 text-white shadow-lg backdrop-blur-md">
-          <Heart className={`h-6 w-6 ${liked ? 'anim-pop fill-rose-500 text-rose-500' : 'fill-white/10'}`} />
+      <button type="button" onClick={onLike} aria-pressed={liked} aria-label="Penda video" className={actionClass}>
+        <span className={`${iconClass} ${liked ? 'bg-rose-500/20 text-rose-300' : 'bg-white/10 text-white'}`}>
+          <Heart className={`h-4 w-4 ${liked ? 'anim-pop fill-current' : ''}`} />
         </span>
-        <span className="text-[11px] font-extrabold text-white [text-shadow:0_1px_4px_rgba(0,0,0,.9)]">{likes.toLocaleString()}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[10px] font-extrabold text-white">{likes.toLocaleString()}</span>
+          <span className="block text-[9px] text-slate-400">Like</span>
+        </span>
       </button>
 
-      <button type="button" onClick={onComments} aria-expanded={commentsOpen} aria-label="Fungua comments" className="flex flex-col items-center gap-1 active:scale-90">
-        <span className={`flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-slate-950/55 shadow-lg backdrop-blur-md ${commentsOpen ? 'text-emerald-300' : 'text-white'}`}>
-          <MessageCircle className="h-6 w-6 fill-white/10" />
+      <button type="button" onClick={onComments} aria-expanded={commentsOpen} aria-label="Fungua maoni ya video" className={actionClass}>
+        <span className={`${iconClass} ${commentsOpen ? 'bg-emerald-400/20 text-emerald-200' : 'bg-white/10 text-white'}`}>
+          <MessageCircle className="h-4 w-4" />
         </span>
-        <span className="text-[11px] font-extrabold text-white [text-shadow:0_1px_4px_rgba(0,0,0,.9)]">{comments.toLocaleString()}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[10px] font-extrabold text-white">{comments.toLocaleString()}</span>
+          <span className="block text-[9px] text-slate-400">Maoni</span>
+        </span>
       </button>
 
-      <button type="button" onClick={onShare} aria-label="Shiriki post" className="flex flex-col items-center gap-1 active:scale-90">
-        <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-slate-950/55 text-white shadow-lg backdrop-blur-md">
-          {copied ? <Check className="anim-pop h-6 w-6 text-emerald-300" /> : <Share2 className="h-6 w-6" />}
+      <button type="button" onClick={onShare} aria-label="Shiriki video" className={actionClass}>
+        <span className={`${iconClass} bg-indigo-400/15 text-indigo-200`}>
+          {copied ? <Check className="anim-pop h-4 w-4 text-emerald-300" /> : <Share2 className="h-4 w-4" />}
         </span>
-        <span className="text-[11px] font-extrabold text-white [text-shadow:0_1px_4px_rgba(0,0,0,.9)]">{copied ? 'Imekopiwa' : shares.toLocaleString()}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[10px] font-extrabold text-white">{copied ? 'Imekopiwa' : shares.toLocaleString()}</span>
+          <span className="block text-[9px] text-slate-400">Shiriki</span>
+        </span>
       </button>
     </aside>
   )
@@ -195,7 +206,7 @@ export default function PostCard({
   const supabase = useMemo(() => createClient(), [])
   const { lowDataMode } = useDataSaver()
 
-  const hasVisualMedia = Boolean(post.image_url || post.attachments?.some((attachment) => attachment.mime_type?.startsWith('image/') || attachment.mime_type?.startsWith('video/')))
+  const hasUploadedVideo = Boolean(post.attachments?.some((attachment) => attachment.mime_type?.startsWith('video/')))
   const isAnon = Boolean(post.is_anonymous)
   const hiddenAuthor = isAnon && !post.author_name && !post.author_username
   const authorName = hiddenAuthor
@@ -506,8 +517,8 @@ export default function PostCard({
           </ImageLightbox>
         )
       ) : null}
-      {hasVisualMedia && (
-        <PostActionRail
+      {hasUploadedVideo && (
+        <PostActionDock
           authorName={authorName}
           avatarUrl={post.author_avatar}
           canFollow={Boolean(post.author_id && viewerId && post.author_id !== viewerId)}
@@ -526,29 +537,57 @@ export default function PostCard({
         />
       )}
       </div>
-      {!hasVisualMedia && (
-        <div className="mt-3 flex justify-end">
-          <PostActionRail
-            authorName={authorName}
-            avatarUrl={post.author_avatar}
-            canFollow={Boolean(post.author_id && viewerId && post.author_id !== viewerId)}
-            followingAuthor={followingAuthor}
-            followBusy={followBusy}
-            onFollow={() => void toggleFollowAuthor()}
-            liked={liked}
-            likes={likes}
-            onLike={() => void toggleLike()}
-            comments={commentCount}
-            commentsOpen={open}
-            onComments={toggleComments}
-            shares={shares}
-            copied={copied}
-            onShare={() => void sharePost()}
-            overlay={false}
+      {!hasUploadedVideo && (
+      <div className="mt-3 flex items-center gap-1 border-t border-emerald-100 pt-2 dark:border-slate-800">
+        <button
+          type="button"
+          onClick={toggleLike}
+          aria-pressed={liked}
+          aria-label="Penda post"
+          className={`${actionBtn} ${liked ? 'text-rose-500' : 'text-slate-600 dark:text-slate-300'}`}
+        >
+          <Heart
+            key={liked ? 'on' : 'off'}
+            className={`h-5 w-5 ${liked ? 'anim-pop fill-current' : ''}`}
           />
-        </div>
-      )}
+          {likes} <span className="hidden sm:inline">Like</span>
+        </button>
 
+        <button
+          type="button"
+          onClick={toggleComments}
+          aria-expanded={open}
+          aria-label="Comments"
+          className={`${actionBtn} ${open ? 'text-emerald-600' : 'text-slate-600 dark:text-slate-300'}`}
+        >
+          <MessageCircle className="h-5 w-5" />
+          {commentCount} <span className="hidden sm:inline">Comments</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={sharePost}
+          aria-label="Share"
+          className={`${actionBtn} text-slate-600 dark:text-slate-300`}
+        >
+          {copied ? <Check className="anim-pop h-5 w-5 text-emerald-600" /> : <Share2 className="h-5 w-5" />}
+          {copied ? 'Imenakiliwa' : shares} <span className="hidden sm:inline">{copied ? '' : 'Share'}</span>
+        </button>
+        {post.author_id && viewerId && post.author_id !== viewerId && (
+          <button
+            type="button"
+            onClick={() => void toggleFollowAuthor()}
+            disabled={followBusy}
+            aria-pressed={followingAuthor}
+            aria-label={followingAuthor ? 'Acha kumfuatilia mtumiaji' : 'Mfuatilie mtumiaji'}
+            className={`${actionBtn} min-w-0 text-xs sm:text-sm ${followingAuthor ? 'text-[#36a91d] dark:text-[#70f753]' : 'text-slate-600 dark:text-slate-300'}`}
+          >
+            <UserPlus className="h-5 w-5 shrink-0" />
+            <span className="sm:hidden">{followingAuthor ? 'Unafuata' : 'Fuata'}</span><span className="hidden sm:inline">{followerCount} · {followingAuthor ? 'Following' : 'Follow'}</span>
+          </button>
+        )}
+      </div>
+      )}
       {likeError && <p role="status" className="mb-2 text-[11px] text-red-600 dark:text-red-300">{likeError}</p>}
       {shareError && <p role="status" className="mb-2 break-words text-[11px] text-red-600 dark:text-red-300">{shareError}</p>}
       {followError && <p role="status" className="mt-1 text-[11px] text-red-600 dark:text-red-300">{followError}</p>}
