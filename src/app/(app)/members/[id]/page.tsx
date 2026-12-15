@@ -31,11 +31,9 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/auth')
 
-  // profiles RLS exposes only the owner's profile or profiles allowed by their privacy setting.
+  // The RPC returns only profile fields approved for community/public viewing.
   const { data: profile, error: profileError } = await supabase
-    .from('profiles')
-    .select('id,full_name,username,bio,avatar_url,cover_url,role,level,form_or_year,combination,course,region,institution_name,created_at')
-    .eq('id', id)
+    .rpc('get_smartnekam_member_profile', { p_profile_id: id })
     .maybeSingle()
 
   if (profileError || !profile) notFound()
