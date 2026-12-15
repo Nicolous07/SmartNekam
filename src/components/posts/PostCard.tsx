@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Heart, ThumbsUp, MessageCircle, Share2, Send, Loader2, Check, CornerDownRight, X, FileText, FileImage, Download, UserPlus, Pin, Megaphone } from 'lucide-react'
+import { createPortal } from 'react-dom'
+import { ArrowLeft, Heart, ThumbsUp, MessageCircle, Share2, Send, Loader2, Check, CornerDownRight, X, FileText, FileImage, Download, UserPlus, Pin, Megaphone } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import RichContent from '@/components/posts/RichContent'
 import { AutoFeedVideo } from '@/components/posts/AutoFeedMedia'
@@ -275,10 +276,31 @@ export default function PostCard({
   }, [])
 
   function toggleComments() {
-    const next = !open
-    setOpen(next)
-    if (next && !loaded) void loadComments()
+    setOpen(true)
+    if (!loaded) void loadComments()
   }
+
+  function closeComments() {
+    setOpen(false)
+    setReplyTo(null)
+  }
+
+  useEffect(() => {
+    if (!open || typeof document === 'undefined') return
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') closeComments()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [open])
 
   async function toggleLike() {
     if (likeBusy) return
@@ -603,74 +625,144 @@ export default function PostCard({
       {shareError && <p role="status" className="mb-2 break-words text-[11px] text-red-600 dark:text-red-300">{shareError}</p>}
       {followError && <p role="status" className="mt-1 text-[11px] text-red-600 dark:text-red-300">{followError}</p>}
 
-      {/* Comments */}
-      {open && (
-        <div className="anim-fade-up mt-3 space-y-3 border-t border-emerald-100 pt-3 dark:border-slate-800">
-          {loadingComments && !loaded && (
-            <div className="space-y-2">
-              <div className="shimmer-element h-10 rounded-lg" />
-              <div className="shimmer-element h-10 rounded-lg" />
-            </div>
-          )}
+      {open && typeof document !== 'undefined' && createPortal(
+        <div
+          className="fixed inset-0 z-[120] flex items-stretch justify-center bg-slate-950/75 backdrop-blur-sm sm:items-center sm:p-4"
+          onClick={closeComments}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={`comments-title-${post.id}`}
+            onClick={(event) => event.stopPropagation()}
+            className="flex h-[100dvh] w-full max-w-3xl flex-col overflow-hidden border-0 bg-[#0B0F1A] text-slate-100 shadow-2xl sm:h-[94dvh] sm:rounded-2xl sm:border sm:border-white/10"
+          >
+            <header className="flex shrink-0 items-center gap-3 border-b border-white/10 bg-[#101827] px-3 pb-3 pt-[calc(env(safe-area-inset-top)+12px)] sm:px-5 sm:pt-4">
+              <button
+                type="button"
+                onClick={closeComments}
+                aria-label="Rudi kwenye feed"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white transition hover:bg-white/10 active:scale-95"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </button>
+              <div className="min-w-0 flex-1">
+                <h2 id={`comments-title-${post.id}`} className="font-heading text-base font-extrabold text-white sm:text-lg">Maoni ya post</h2>
+                <p className="truncate text-[11px] text-slate-400">Endelea na mjadala, soma na ujibu maoni.</p>
+              </div>
+              <span className="shrink-0 rounded-full bg-indigo-500/15 px-3 py-1.5 text-xs font-bold text-indigo-200">
+                {commentCount.toLocaleString()} maoni
+              </span>
+            </header>
 
-          {loaded && comments.length === 0 && (
-            <p className="text-center text-xs text-slate-500 dark:text-slate-400">
-              Hakuna comment bado. Kuwa wa kwanza!
-            </p>
-          )}
-
-          {comments.length > 0 && (() => {
-            const renderComment = (comment: FeedComment, depth = 0): React.ReactNode => {
-              const name = comment.author_name ?? comment.author_username ?? 'Mtumiaji'
-              const children = comments.filter((candidate) => candidate.parent_comment_id === comment.id)
-              return (
-                <div key={comment.id} className={`anim-fade-in ${depth > 0 ? 'ml-4 border-l-2 border-emerald-100 pl-3 dark:border-slate-700' : ''}`}>
-                  <div className="flex gap-2.5">
-                    <Avatar name={name} url={comment.author_avatar} size="h-8 w-8" />
-                    <div className="min-w-0 flex-1 rounded-2xl bg-slate-100 px-3 py-2 dark:bg-slate-800">
-                      <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                        {name}{' '}
-                        <span className="font-normal text-slate-400" suppressHydrationWarning>· {timeAgo(comment.created_at)}</span>
-                      </p>
-                      <RichContent text={comment.content} className="text-sm text-slate-800 dark:text-slate-200" />
-                      <button type="button" onClick={() => setReplyTo({ id: comment.id, name })} className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline dark:text-emerald-300">
-                        <CornerDownRight className="h-3 w-3" /> Jibu thread
-                      </button>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 sm:px-6">
+              <div className="mx-auto w-full max-w-2xl space-y-4">
+                <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3 sm:p-4">
+                  <div className="flex items-center gap-2.5">
+                    <Avatar name={authorName} url={post.author_avatar} size="h-9 w-9" />
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-extrabold text-white">{authorName}</p>
+                      <p className="text-[10px] text-slate-400">Post inayojadiliwa</p>
                     </div>
                   </div>
-                  {children.length > 0 && depth < 4 && <div className="mt-2 space-y-2">{children.map((child) => renderComment(child, depth + 1))}</div>}
+                  <div className="mt-3 max-h-36 overflow-y-auto text-sm leading-6 text-slate-200">
+                    <RichContent text={post.content} />
+                  </div>
                 </div>
-              )
-            }
-            return <div className="space-y-3">{comments.filter((comment) => !comment.parent_comment_id).map((comment) => renderComment(comment))}</div>
-          })()}
 
-          {replyTo && <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-100"><CornerDownRight className="h-4 w-4 shrink-0" /><span className="min-w-0 flex-1">Unajibu thread ya <strong>{replyTo.name}</strong></span><button type="button" onClick={() => setReplyTo(null)} aria-label="Ghairi jibu" className="rounded p-1 hover:bg-emerald-100 dark:hover:bg-emerald-900"><X className="h-3.5 w-3.5" /></button></div>}
-          <div className="flex items-center gap-2">
-            <input
-              value={text}
-              onChange={(e) => setText(e.target.value.slice(0, 1000))}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault()
-                  void submitComment()
-                }
-              }}
-              placeholder={replyTo ? `Jibu ${replyTo.name}...` : 'Andika comment...'}
-              className="flex-1 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-            />
-            <button
-              type="button"
-              onClick={submitComment}
-              disabled={sending || !text.trim()}
-              aria-label={replyTo ? 'Tuma jibu la thread' : 'Tuma comment'}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white transition hover:bg-emerald-500 active:scale-90 disabled:opacity-40"
-            >
-              {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-            </button>
-          </div>
-          {commentError && <p className="text-xs text-red-600">{commentError}</p>}
-        </div>
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="text-sm font-extrabold text-white">Mazungumzo</h3>
+                  <button type="button" onClick={() => void loadComments()} disabled={loadingComments} className="text-[11px] font-bold text-indigo-300 hover:text-indigo-200 disabled:opacity-50">
+                    {loadingComments ? 'Inapakia...' : 'Onyesha upya'}
+                  </button>
+                </div>
+
+                {loadingComments && !loaded && (
+                  <div className="space-y-3">
+                    <div className="shimmer-element h-16 rounded-2xl" />
+                    <div className="shimmer-element h-16 rounded-2xl" />
+                    <div className="shimmer-element h-16 rounded-2xl" />
+                  </div>
+                )}
+
+                {loaded && comments.length === 0 && !loadingComments && (
+                  <div className="rounded-2xl border border-dashed border-white/15 px-4 py-10 text-center">
+                    <MessageCircle className="mx-auto h-8 w-8 text-slate-500" />
+                    <p className="mt-3 text-sm font-bold text-slate-200">Hakuna maoni bado</p>
+                    <p className="mt-1 text-xs text-slate-400">Anza mjadala kwa kuandika maoni yako hapa chini.</p>
+                  </div>
+                )}
+
+                {comments.length > 0 && (() => {
+                  const renderComment = (comment: FeedComment, depth = 0): React.ReactNode => {
+                    const name = comment.author_name ?? comment.author_username ?? 'Mtumiaji'
+                    const children = comments.filter((candidate) => candidate.parent_comment_id === comment.id)
+                    return (
+                      <div key={comment.id} className={`anim-fade-in ${depth > 0 ? 'ml-4 border-l-2 border-indigo-400/30 pl-3 sm:ml-7' : ''}`}>
+                        <div className="flex gap-2.5">
+                          <Avatar name={name} url={comment.author_avatar} size="h-9 w-9" />
+                          <div className="min-w-0 flex-1 rounded-2xl border border-white/5 bg-[#151F30] px-3 py-2.5">
+                            <p className="text-xs font-bold text-white">
+                              {name}{' '}
+                              <span className="font-normal text-slate-400" suppressHydrationWarning>· {timeAgo(comment.created_at)}</span>
+                            </p>
+                            <RichContent text={comment.content} className="mt-1 text-sm leading-6 text-slate-200" />
+                            <button type="button" onClick={() => setReplyTo({ id: comment.id, name })} className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-300 hover:text-indigo-200">
+                              <CornerDownRight className="h-3 w-3" /> Jibu maoni
+                            </button>
+                          </div>
+                        </div>
+                        {children.length > 0 && depth < 4 && <div className="mt-3 space-y-3">{children.map((child) => renderComment(child, depth + 1))}</div>}
+                      </div>
+                    )
+                  }
+                  return <div className="space-y-4">{comments.filter((comment) => !comment.parent_comment_id).map((comment) => renderComment(comment))}</div>
+                })()}
+
+                {commentError && <p role="status" className="rounded-xl bg-rose-500/10 px-3 py-2 text-xs text-rose-300">{commentError}</p>}
+              </div>
+            </div>
+
+            <footer className="shrink-0 border-t border-white/10 bg-[#101827] px-3 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 sm:px-5 sm:pb-4">
+              <div className="mx-auto w-full max-w-2xl space-y-2">
+                {replyTo && (
+                  <div className="flex items-center gap-2 rounded-xl border border-indigo-400/20 bg-indigo-500/10 px-3 py-2 text-xs text-indigo-100">
+                    <CornerDownRight className="h-4 w-4 shrink-0" />
+                    <span className="min-w-0 flex-1">Unajibu <strong>{replyTo.name}</strong></span>
+                    <button type="button" onClick={() => setReplyTo(null)} aria-label="Ghairi jibu" className="rounded p-1 hover:bg-white/10">
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                )}
+                <div className="flex items-center gap-2">
+                  <input
+                    value={text}
+                    onChange={(e) => setText(e.target.value.slice(0, 1000))}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault()
+                        void submitComment()
+                      }
+                    }}
+                    placeholder={replyTo ? `Jibu ${replyTo.name}...` : 'Andika maoni yako...'}
+                    className="h-11 min-w-0 flex-1 rounded-full border border-white/10 bg-[#1A2638] px-4 text-sm text-white outline-none placeholder:text-slate-400 focus:border-indigo-400"
+                  />
+                  <button
+                    type="button"
+                    onClick={submitComment}
+                    disabled={sending || !text.trim()}
+                    aria-label={replyTo ? 'Tuma jibu' : 'Tuma maoni'}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#4F7CFF] to-[#8B5CF6] text-white shadow-lg shadow-indigo-950/30 transition hover:brightness-110 active:scale-95 disabled:opacity-40"
+                  >
+                    {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                  </button>
+                </div>
+                <p className="text-center text-[10px] text-slate-500">Ukifunga dirisha, utarudi pale ulipoishia kwenye feed.</p>
+              </div>
+            </footer>
+          </section>
+        </div>,
+        document.body
       )}
     </article>
   )
