@@ -117,6 +117,7 @@ type PostActionRailProps = {
   shares: number
   copied: boolean
   onShare: () => void
+  overlay?: boolean
 }
 
 function PostActionRail({
@@ -135,9 +136,10 @@ function PostActionRail({
   shares,
   copied,
   onShare,
+  overlay = true,
 }: PostActionRailProps) {
   return (
-    <aside aria-label="Vitendo vya post" className="absolute bottom-3 right-2 z-20 flex flex-col items-center gap-3.5">
+    <aside aria-label="Vitendo vya post" className={overlay ? "absolute bottom-3 right-2 z-20 flex flex-col items-center gap-3.5" : "relative flex flex-col items-center gap-3.5"}>
       {canFollow && (
         <button type="button" onClick={onFollow} disabled={followBusy} aria-pressed={followingAuthor} aria-label={followingAuthor ? 'Acha kumfuatilia mtumiaji' : 'Mfuatilie mtumiaji'} className="group flex flex-col items-center gap-1 disabled:opacity-60">
           <span className="relative flex h-11 w-11 items-center justify-center overflow-visible rounded-full border-2 border-white bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-black text-white shadow-lg">
@@ -525,7 +527,7 @@ export default function PostCard({
       )}
       </div>
       {!hasVisualMedia && (
-        <div className="relative mt-3 flex min-h-12 justify-end">
+        <div className="mt-3 flex justify-end">
           <PostActionRail
             authorName={authorName}
             avatarUrl={post.author_avatar}
@@ -542,6 +544,7 @@ export default function PostCard({
             shares={shares}
             copied={copied}
             onShare={() => void sharePost()}
+            overlay={false}
           />
         </div>
       )}
