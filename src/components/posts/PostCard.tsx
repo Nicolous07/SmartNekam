@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Heart, MessageCircle, Share2, Send, Loader2, Check, CornerDownRight, X, FileText, FileImage, Download, UserPlus, Pin, Megaphone } from 'lucide-react'
+import { Heart, ThumbsUp, MessageCircle, Share2, Send, Loader2, Check, CornerDownRight, X, FileText, FileImage, Download, UserPlus, Pin, Megaphone } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import RichContent from '@/components/posts/RichContent'
 import { AutoFeedVideo } from '@/components/posts/AutoFeedMedia'
@@ -119,6 +119,7 @@ type PostActionDockProps = {
   onShare: () => void
 }
 
+
 function PostActionDock({
   authorName,
   avatarUrl,
@@ -136,57 +137,63 @@ function PostActionDock({
   copied,
   onShare,
 }: PostActionDockProps) {
-  const actionClass = 'flex w-full items-center gap-2 rounded-xl px-1.5 py-1.5 text-left transition hover:bg-white/10 active:scale-[0.98]'
-  const iconClass = 'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg'
+  const count = (value: number) => new Intl.NumberFormat('en', {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(value)
+
+  const iconButton = 'flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-slate-950/45 text-white shadow-lg shadow-slate-950/20 backdrop-blur-sm transition hover:bg-slate-950/65 active:scale-90'
 
   return (
-    <aside aria-label="Vitendo vya video" className="absolute bottom-3 right-3 z-20 flex w-[116px] flex-col gap-1 rounded-2xl border border-white/15 bg-[#0B0F1A]/90 p-2 shadow-2xl shadow-slate-950/40 backdrop-blur-xl">
-      <span className="px-1 pb-1 text-[8px] font-black uppercase tracking-[0.16em] text-indigo-200/80">SN · Video</span>
+    <aside aria-label="Vitendo vya video" className="absolute bottom-4 right-2.5 z-20 flex flex-col items-center gap-3 sm:right-4">
       {canFollow && (
-        <button type="button" onClick={onFollow} disabled={followBusy} aria-pressed={followingAuthor} aria-label={followingAuthor ? 'Acha kumfuatilia mtumiaji' : 'Mfuatilie mtumiaji'} className={`${actionClass} disabled:opacity-60`}>
-          <span className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-visible rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-[10px] font-black text-white">
-            <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-xl">
+        <button
+          type="button"
+          onClick={onFollow}
+          disabled={followBusy}
+          aria-pressed={followingAuthor}
+          aria-label={followingAuthor ? 'Acha kumfuatilia mtumiaji' : 'Mfuatilie mtumiaji'}
+          className="group flex flex-col items-center gap-1 disabled:opacity-60"
+        >
+          <span className="relative flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-black text-white shadow-lg">
+            <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full">
               {avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={avatarUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
               ) : initials(authorName)}
             </span>
-            <span className={`absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full border border-[#0B0F1A] text-[10px] font-black text-white ${followingAuthor ? 'bg-emerald-500' : 'bg-rose-500'}`}>
-              {followingAuthor ? '✓' : '+'}
+            <span className={"absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-slate-950 text-[11px] font-black text-white shadow " + (followingAuthor ? "bg-emerald-500" : "bg-[#1877F2]")}>
+              {followingAuthor ? <Check className="h-3 w-3" /> : '+'}
             </span>
           </span>
-          <span className="min-w-0 flex-1 truncate text-[10px] font-extrabold text-white">{followingAuthor ? 'Unafuata' : 'Fuata'}</span>
+          <span className="text-[10px] font-extrabold text-white [text-shadow:0_1px_4px_rgba(0,0,0,.95)]">
+            {followingAuthor ? 'Unafuata' : 'Fuata'}
+          </span>
         </button>
       )}
 
-      <button type="button" onClick={onLike} aria-pressed={liked} aria-label="Penda video" className={actionClass}>
-        <span className={`${iconClass} ${liked ? 'bg-rose-500/20 text-rose-300' : 'bg-white/10 text-white'}`}>
-          <Heart className={`h-4 w-4 ${liked ? 'anim-pop fill-current' : ''}`} />
+      <button type="button" onClick={onLike} aria-pressed={liked} aria-label="Like video" className="flex flex-col items-center gap-1">
+        <span className={iconButton + (liked ? ' border-[#1877F2]/70 text-[#5BA2FF]' : '')}>
+          <ThumbsUp className={'h-6 w-6' + (liked ? ' anim-pop fill-current' : '')} />
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[10px] font-extrabold text-white">{likes.toLocaleString()}</span>
-          <span className="block text-[9px] text-slate-400">Like</span>
-        </span>
+        <span className="text-[11px] font-bold leading-none text-white [text-shadow:0_1px_4px_rgba(0,0,0,.95)]">{count(likes)}</span>
+        <span className="text-[9px] font-semibold leading-none text-white/90 [text-shadow:0_1px_4px_rgba(0,0,0,.95)]">Like</span>
       </button>
 
-      <button type="button" onClick={onComments} aria-expanded={commentsOpen} aria-label="Fungua maoni ya video" className={actionClass}>
-        <span className={`${iconClass} ${commentsOpen ? 'bg-emerald-400/20 text-emerald-200' : 'bg-white/10 text-white'}`}>
-          <MessageCircle className="h-4 w-4" />
+      <button type="button" onClick={onComments} aria-expanded={commentsOpen} aria-label="Fungua comments" className="flex flex-col items-center gap-1">
+        <span className={iconButton + (commentsOpen ? ' border-[#1877F2]/70 text-[#8ABEFF]' : '')}>
+          <MessageCircle className="h-6 w-6" />
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[10px] font-extrabold text-white">{comments.toLocaleString()}</span>
-          <span className="block text-[9px] text-slate-400">Maoni</span>
-        </span>
+        <span className="text-[11px] font-bold leading-none text-white [text-shadow:0_1px_4px_rgba(0,0,0,.95)]">{count(comments)}</span>
+        <span className="text-[9px] font-semibold leading-none text-white/90 [text-shadow:0_1px_4px_rgba(0,0,0,.95)]">Maoni</span>
       </button>
 
-      <button type="button" onClick={onShare} aria-label="Shiriki video" className={actionClass}>
-        <span className={`${iconClass} bg-indigo-400/15 text-indigo-200`}>
-          {copied ? <Check className="anim-pop h-4 w-4 text-emerald-300" /> : <Share2 className="h-4 w-4" />}
+      <button type="button" onClick={onShare} aria-label="Shiriki video" className="flex flex-col items-center gap-1">
+        <span className={iconButton}>
+          {copied ? <Check className="anim-pop h-6 w-6 text-emerald-300" /> : <Share2 className="h-6 w-6" />}
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[10px] font-extrabold text-white">{copied ? 'Imekopiwa' : shares.toLocaleString()}</span>
-          <span className="block text-[9px] text-slate-400">Shiriki</span>
-        </span>
+        <span className="text-[11px] font-bold leading-none text-white [text-shadow:0_1px_4px_rgba(0,0,0,.95)]">{count(shares)}</span>
+        <span className="text-[9px] font-semibold leading-none text-white/90 [text-shadow:0_1px_4px_rgba(0,0,0,.95)]">{copied ? 'Imekopi' : 'Shiriki'}</span>
       </button>
     </aside>
   )
