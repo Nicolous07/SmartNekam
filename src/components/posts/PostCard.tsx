@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Heart, MessageCircle, Share2, Send, Loader2, Check, CornerDownRight, X, FileText, FileImage, Download, UserPlus, Pin, Megaphone } from 'lucide-react'
+import { Heart, MessageCircle, Share2, Send, Loader2, Check, CornerDownRight, X, FileText, FileImage, Download, Pin, Megaphone } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import RichContent from '@/components/posts/RichContent'
 import { AutoFeedVideo } from '@/components/posts/AutoFeedMedia'
@@ -100,6 +100,85 @@ function Avatar({ name, url, size = 'h-11 w-11' }: { name: string; url: string |
   )
 }
 
+
+type PostActionRailProps = {
+  authorName: string
+  avatarUrl: string | null
+  canFollow: boolean
+  followingAuthor: boolean
+  followBusy: boolean
+  onFollow: () => void
+  liked: boolean
+  likes: number
+  onLike: () => void
+  comments: number
+  commentsOpen: boolean
+  onComments: () => void
+  shares: number
+  copied: boolean
+  onShare: () => void
+}
+
+function PostActionRail({
+  authorName,
+  avatarUrl,
+  canFollow,
+  followingAuthor,
+  followBusy,
+  onFollow,
+  liked,
+  likes,
+  onLike,
+  comments,
+  commentsOpen,
+  onComments,
+  shares,
+  copied,
+  onShare,
+}: PostActionRailProps) {
+  return (
+    <aside aria-label="Vitendo vya post" className="absolute bottom-3 right-2 z-20 flex flex-col items-center gap-3.5">
+      {canFollow && (
+        <button type="button" onClick={onFollow} disabled={followBusy} aria-pressed={followingAuthor} aria-label={followingAuthor ? 'Acha kumfuatilia mtumiaji' : 'Mfuatilie mtumiaji'} className="group flex flex-col items-center gap-1 disabled:opacity-60">
+          <span className="relative flex h-11 w-11 items-center justify-center overflow-visible rounded-full border-2 border-white bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-black text-white shadow-lg">
+            <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full">
+              {avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={avatarUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+              ) : initials(authorName)}
+            </span>
+            <span className={`absolute -bottom-1.5 left-1/2 flex h-5 min-w-5 -translate-x-1/2 items-center justify-center rounded-full border-2 border-white px-1 text-[11px] font-black text-white shadow ${followingAuthor ? 'bg-emerald-500' : 'bg-rose-500'}`}>
+              {followingAuthor ? '✓' : '+'}
+            </span>
+          </span>
+          <span className="text-[10px] font-extrabold text-white [text-shadow:0_1px_4px_rgba(0,0,0,.9)]">{followingAuthor ? 'Unafuata' : 'Fuata'}</span>
+        </button>
+      )}
+
+      <button type="button" onClick={onLike} aria-pressed={liked} aria-label="Penda post" className="flex flex-col items-center gap-1 active:scale-90">
+        <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-slate-950/55 text-white shadow-lg backdrop-blur-md">
+          <Heart className={`h-6 w-6 ${liked ? 'anim-pop fill-rose-500 text-rose-500' : 'fill-white/10'}`} />
+        </span>
+        <span className="text-[11px] font-extrabold text-white [text-shadow:0_1px_4px_rgba(0,0,0,.9)]">{likes.toLocaleString()}</span>
+      </button>
+
+      <button type="button" onClick={onComments} aria-expanded={commentsOpen} aria-label="Fungua comments" className="flex flex-col items-center gap-1 active:scale-90">
+        <span className={`flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-slate-950/55 shadow-lg backdrop-blur-md ${commentsOpen ? 'text-emerald-300' : 'text-white'}`}>
+          <MessageCircle className="h-6 w-6 fill-white/10" />
+        </span>
+        <span className="text-[11px] font-extrabold text-white [text-shadow:0_1px_4px_rgba(0,0,0,.9)]">{comments.toLocaleString()}</span>
+      </button>
+
+      <button type="button" onClick={onShare} aria-label="Shiriki post" className="flex flex-col items-center gap-1 active:scale-90">
+        <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-slate-950/55 text-white shadow-lg backdrop-blur-md">
+          {copied ? <Check className="anim-pop h-6 w-6 text-emerald-300" /> : <Share2 className="h-6 w-6" />}
+        </span>
+        <span className="text-[11px] font-extrabold text-white [text-shadow:0_1px_4px_rgba(0,0,0,.9)]">{copied ? 'Imekopiwa' : shares.toLocaleString()}</span>
+      </button>
+    </aside>
+  )
+}
+
 export default function PostCard({
   post,
   defaultOpenComments = false,
@@ -114,6 +193,7 @@ export default function PostCard({
   const supabase = useMemo(() => createClient(), [])
   const { lowDataMode } = useDataSaver()
 
+  const hasVisualMedia = Boolean(post.image_url || post.attachments?.some((attachment) => attachment.mime_type?.startsWith('image/') || attachment.mime_type?.startsWith('video/')))
   const isAnon = Boolean(post.is_anonymous)
   const hiddenAuthor = isAnon && !post.author_name && !post.author_username
   const authorName = hiddenAuthor
@@ -354,6 +434,7 @@ export default function PostCard({
         text={post.content}
         className="mt-3 text-sm leading-relaxed text-slate-800 dark:text-slate-200"
       />
+      <div className="relative">
       {post.attachments && post.attachments.length > 0 ? (
         <div className={`mt-3 grid gap-2 ${post.attachments.length > 1 ? 'sm:grid-cols-2' : 'grid-cols-1'}`}>
           {post.attachments.map((attachment, attachmentIndex) => {
@@ -423,59 +504,50 @@ export default function PostCard({
           </ImageLightbox>
         )
       ) : null}
+      {hasVisualMedia && (
+        <PostActionRail
+          authorName={authorName}
+          avatarUrl={post.author_avatar}
+          canFollow={Boolean(post.author_id && viewerId && post.author_id !== viewerId)}
+          followingAuthor={followingAuthor}
+          followBusy={followBusy}
+          onFollow={() => void toggleFollowAuthor()}
+          liked={liked}
+          likes={likes}
+          onLike={() => void toggleLike()}
+          comments={commentCount}
+          commentsOpen={open}
+          onComments={toggleComments}
+          shares={shares}
+          copied={copied}
+          onShare={() => void sharePost()}
+        />
+      )}
+      </div>
+      {!hasVisualMedia && (
+        <div className="relative mt-3 flex min-h-12 justify-end">
+          <PostActionRail
+            authorName={authorName}
+            avatarUrl={post.author_avatar}
+            canFollow={Boolean(post.author_id && viewerId && post.author_id !== viewerId)}
+            followingAuthor={followingAuthor}
+            followBusy={followBusy}
+            onFollow={() => void toggleFollowAuthor()}
+            liked={liked}
+            likes={likes}
+            onLike={() => void toggleLike()}
+            comments={commentCount}
+            commentsOpen={open}
+            onComments={toggleComments}
+            shares={shares}
+            copied={copied}
+            onShare={() => void sharePost()}
+          />
+        </div>
+      )}
 
       {likeError && <p role="status" className="mb-2 text-[11px] text-red-600 dark:text-red-300">{likeError}</p>}
       {shareError && <p role="status" className="mb-2 break-words text-[11px] text-red-600 dark:text-red-300">{shareError}</p>}
-      {/* Vitendo: Like, Comment, Share, Follow */}
-      <div className="mt-3 flex items-center gap-1 border-t border-emerald-100 pt-2 dark:border-slate-800">
-        <button
-          type="button"
-          onClick={toggleLike}
-          aria-pressed={liked}
-          aria-label="Penda post"
-          className={`${actionBtn} ${liked ? 'text-rose-500' : 'text-slate-600 dark:text-slate-300'}`}
-        >
-          <Heart
-            key={liked ? 'on' : 'off'}
-            className={`h-5 w-5 ${liked ? 'anim-pop fill-current' : ''}`}
-          />
-          {likes} <span className="hidden sm:inline">Like</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={toggleComments}
-          aria-expanded={open}
-          aria-label="Comments"
-          className={`${actionBtn} ${open ? 'text-emerald-600' : 'text-slate-600 dark:text-slate-300'}`}
-        >
-          <MessageCircle className="h-5 w-5" />
-          {commentCount} <span className="hidden sm:inline">Comments</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={sharePost}
-          aria-label="Share"
-          className={`${actionBtn} text-slate-600 dark:text-slate-300`}
-        >
-          {copied ? <Check className="anim-pop h-5 w-5 text-emerald-600" /> : <Share2 className="h-5 w-5" />}
-          {copied ? 'Imenakiliwa' : shares} <span className="hidden sm:inline">{copied ? '' : 'Share'}</span>
-        </button>
-        {post.author_id && viewerId && post.author_id !== viewerId && (
-          <button
-            type="button"
-            onClick={() => void toggleFollowAuthor()}
-            disabled={followBusy}
-            aria-pressed={followingAuthor}
-            aria-label={followingAuthor ? 'Acha kumfuatilia mtumiaji' : 'Mfuatilie mtumiaji'}
-            className={`${actionBtn} min-w-0 text-xs sm:text-sm ${followingAuthor ? 'text-[#36a91d] dark:text-[#70f753]' : 'text-slate-600 dark:text-slate-300'}`}
-          >
-            <UserPlus className="h-5 w-5 shrink-0" />
-            <span className="sm:hidden">{followingAuthor ? 'Unafuata' : 'Fuata'}</span><span className="hidden sm:inline">{followerCount} · {followingAuthor ? 'Following' : 'Follow'}</span>
-          </button>
-        )}
-      </div>
       {followError && <p role="status" className="mt-1 text-[11px] text-red-600 dark:text-red-300">{followError}</p>}
 
       {/* Comments */}
