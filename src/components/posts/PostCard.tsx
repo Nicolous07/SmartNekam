@@ -206,7 +206,8 @@ export default function PostCard({
   const supabase = useMemo(() => createClient(), [])
   const { lowDataMode } = useDataSaver()
 
-  const hasUploadedVideo = Boolean(post.attachments?.some((attachment) => attachment.mime_type?.startsWith('video/')))
+  const primaryVideoAttachmentIndex = post.attachments?.findIndex((attachment) => attachment.mime_type?.startsWith('video/')) ?? -1
+  const hasUploadedVideo = primaryVideoAttachmentIndex >= 0
   const isAnon = Boolean(post.is_anonymous)
   const hiddenAuthor = isAnon && !post.author_name && !post.author_username
   const authorName = hiddenAuthor
@@ -475,6 +476,44 @@ export default function PostCard({
             }
             if (attachment.mime_type?.startsWith('video/')) {              return (
                 <div key={key} className="min-w-0 overflow-hidden rounded-2xl border border-emerald-100 bg-slate-950 dark:border-slate-800">
+                  <div className="relative">
+                    <AutoFeedVideo
+                      src={attachment.url}
+                      mimeType={attachment.mime_type}
+                      controls
+                      ariaLabel={attachment.name || 'Video fupi ya post'}
+                      className="h-auto max-h-[min(78svh,760px)] w-full bg-black object-contain"
+                    />
+                    {attachmentIndex === primaryVideoAttachmentIndex && (
+                      <PostActionDock
+                        authorName={authorName}
+                        avatarUrl={post.author_avatar}
+                        canFollow={Boolean(post.author_id && viewerId && post.author_id !== viewerId)}
+                        followingAuthor={followingAuthor}
+                        followBusy={followBusy}
+                        onFollow={() => void toggleFollowAuthor()}
+                        liked={liked}
+                        likes={likes}
+                        onLike={() => void toggleLike()}
+                        comments={commentCount}
+                        commentsOpen={open}
+                        onComments={toggleComments}
+                        shares={shares}
+                        copied={copied}
+                        onShare={() => void sharePost()}
+                      />
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 text-[11px] text-slate-300">
+                    <span className="min-w-0 truncate">{attachment.name || 'Video fupi'}</span>
+                    {sizeLabel && <span className="shrink-0">{sizeLabel}</span>}
+                    <a href={attachment.url} download={attachment.name || 'smartnekam-video'} className="shrink-0 font-bold text-indigo-200 hover:text-white">Pakua</a>
+                  </div>
+                </div>
+              )
+            }
+            return (
+                <div key={key} className="min-w-0 overflow-hidden rounded-2xl border border-emerald-100 bg-slate-950 dark:border-slate-800">
                   <AutoFeedVideo
                     src={attachment.url}
                     mimeType={attachment.mime_type}
@@ -517,26 +556,6 @@ export default function PostCard({
           </ImageLightbox>
         )
       ) : null}
-      {hasUploadedVideo && (
-        <PostActionDock
-          authorName={authorName}
-          avatarUrl={post.author_avatar}
-          canFollow={Boolean(post.author_id && viewerId && post.author_id !== viewerId)}
-          followingAuthor={followingAuthor}
-          followBusy={followBusy}
-          onFollow={() => void toggleFollowAuthor()}
-          liked={liked}
-          likes={likes}
-          onLike={() => void toggleLike()}
-          comments={commentCount}
-          commentsOpen={open}
-          onComments={toggleComments}
-          shares={shares}
-          copied={copied}
-          onShare={() => void sharePost()}
-        />
-      )}
-      </div>
       {!hasUploadedVideo && (
       <div className="mt-3 flex items-center gap-1 border-t border-emerald-100 pt-2 dark:border-slate-800">
         <button
