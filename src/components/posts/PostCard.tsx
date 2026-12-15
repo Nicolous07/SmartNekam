@@ -146,7 +146,7 @@ function PostActionDock({
     maximumFractionDigits: 1,
   }).format(value)
 
-  const iconButton = 'flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-slate-950/45 text-white shadow-lg shadow-slate-950/20 backdrop-blur-sm transition hover:bg-slate-950/65 active:scale-90'
+  const iconButton = 'flex h-11 w-11 items-center justify-center text-white drop-shadow-[0_1px_4px_rgba(0,0,0,.9)] transition hover:scale-110 active:scale-90'
 
   return (
     <aside aria-label="Vitendo vya video" className="absolute bottom-4 right-2.5 z-20 flex flex-col items-center gap-3 sm:right-4">
