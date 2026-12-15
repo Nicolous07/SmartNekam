@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { createPortal } from 'react-dom'
 import { ArrowLeft, Heart, ThumbsUp, MessageCircle, Share2, Send, Loader2, Check, CornerDownRight, X, FileText, FileImage, Download, UserPlus, Pin, Megaphone } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -103,6 +104,7 @@ function Avatar({ name, url, size = 'h-11 w-11' }: { name: string; url: string |
 
 
 type PostActionDockProps = {
+  authorId: string | null
   authorName: string
   avatarUrl: string | null
   canFollow: boolean
@@ -122,6 +124,7 @@ type PostActionDockProps = {
 
 
 function PostActionDock({
+  authorId,
   authorName,
   avatarUrl,
   canFollow,
@@ -147,31 +150,48 @@ function PostActionDock({
 
   return (
     <aside aria-label="Vitendo vya video" className="absolute bottom-4 right-2.5 z-20 flex flex-col items-center gap-3 sm:right-4">
-      {canFollow && (
-        <button
-          type="button"
-          onClick={onFollow}
-          disabled={followBusy}
-          aria-pressed={followingAuthor}
-          aria-label={followingAuthor ? 'Acha kumfuatilia mtumiaji' : 'Mfuatilie mtumiaji'}
-          className="group flex flex-col items-center gap-1 disabled:opacity-60"
-        >
-          <span className="relative flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-black text-white shadow-lg">
-            <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full">
+      <div className="flex flex-col items-center gap-1">
+        <span className="relative block h-11 w-11">
+          {authorId ? (
+            <Link
+              href={`/members/${encodeURIComponent(authorId)}`}
+              aria-label={`Fungua wasifu wa ${authorName} na machapisho yake`}
+              title={`Angalia video na post za ${authorName}`}
+              className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-black text-white shadow-lg transition hover:scale-105 active:scale-95"
+            >
+              {avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={avatarUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+              ) : initials(authorName)}
+            </Link>
+          ) : (
+            <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-black text-white shadow-lg">
               {avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={avatarUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
               ) : initials(authorName)}
             </span>
-            <span className={"absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-slate-950 text-[11px] font-black text-white shadow " + (followingAuthor ? "bg-emerald-500" : "bg-[#1877F2]")}>
+          )}
+          {canFollow && (
+            <button
+              type="button"
+              onClick={onFollow}
+              disabled={followBusy}
+              aria-pressed={followingAuthor}
+              aria-label={followingAuthor ? 'Acha kumfuatilia mtumiaji' : 'Mfuatilie mtumiaji'}
+              title={followingAuthor ? 'Unafuata' : 'Fuata'}
+              className={"absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-slate-950 text-[11px] font-black text-white shadow transition active:scale-90 disabled:opacity-60 " + (followingAuthor ? "bg-emerald-500" : "bg-[#1877F2]")}
+            >
               {followingAuthor ? <Check className="h-3 w-3" /> : '+'}
-            </span>
-          </span>
+            </button>
+          )}
+        </span>
+        {canFollow && (
           <span className="text-[10px] font-extrabold text-white [text-shadow:0_1px_4px_rgba(0,0,0,.95)]">
             {followingAuthor ? 'Unafuata' : 'Fuata'}
           </span>
-        </button>
-      )}
+        )}
+      </div>
 
       <button type="button" onClick={onLike} aria-pressed={liked} aria-label="Like video" className="flex flex-col items-center gap-1">
         <span className={iconButton + (liked ? ' border-[#1877F2]/70 text-[#5BA2FF]' : '')}>
@@ -516,6 +536,7 @@ export default function PostCard({
                     />
                     {attachmentIndex === primaryVideoAttachmentIndex && (
                       <PostActionDock
+                        authorId={post.author_id}
                         authorName={authorName}
                         avatarUrl={post.author_avatar}
                         canFollow={Boolean(post.author_id && viewerId && post.author_id !== viewerId)}
