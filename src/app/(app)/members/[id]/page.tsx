@@ -21,6 +21,23 @@ const LEVEL_LABELS: Record<string, string> = {
 }
 const PAGE_SIZE = 18
 
+type MemberProfile = {
+  id: string
+  full_name: string | null
+  username: string | null
+  bio: string | null
+  avatar_url: string | null
+  cover_url: string | null
+  role: string
+  level: string | null
+  form_or_year: string | null
+  combination: string | null
+  course: string | null
+  region: string | null
+  institution_name: string | null
+  created_at: string | null
+}
+
 function initials(name: string) {
   return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('') || 'S'
 }
@@ -32,9 +49,10 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
   if (!user) redirect('/auth')
 
   // The RPC returns only profile fields approved for community/public viewing.
-  const { data: profile, error: profileError } = await supabase
+  const { data: profileData, error: profileError } = await supabase
     .rpc('get_smartnekam_member_profile', { p_profile_id: id })
     .maybeSingle()
+  const profile = profileData as MemberProfile | null
 
   if (profileError || !profile) notFound()
 
