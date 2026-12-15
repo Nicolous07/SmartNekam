@@ -474,7 +474,8 @@ export default function PostCard({
                 </ImageLightbox>
               )
             }
-            if (attachment.mime_type?.startsWith('video/')) {              return (
+            if (attachment.mime_type?.startsWith('video/')) {
+              return (
                 <div key={key} className="min-w-0 overflow-hidden rounded-2xl border border-emerald-100 bg-slate-950 dark:border-slate-800">
                   <div className="relative">
                     <AutoFeedVideo
@@ -504,23 +505,6 @@ export default function PostCard({
                       />
                     )}
                   </div>
-                  <div className="flex items-center justify-between gap-2 px-3 py-2 text-[11px] text-slate-300">
-                    <span className="min-w-0 truncate">{attachment.name || 'Video fupi'}</span>
-                    {sizeLabel && <span className="shrink-0">{sizeLabel}</span>}
-                    <a href={attachment.url} download={attachment.name || 'smartnekam-video'} className="shrink-0 font-bold text-indigo-200 hover:text-white">Pakua</a>
-                  </div>
-                </div>
-              )
-            }
-            return (
-                <div key={key} className="min-w-0 overflow-hidden rounded-2xl border border-emerald-100 bg-slate-950 dark:border-slate-800">
-                  <AutoFeedVideo
-                    src={attachment.url}
-                    mimeType={attachment.mime_type}
-                    controls
-                    ariaLabel={attachment.name || 'Video fupi ya post'}
-                    className="h-auto max-h-[min(78svh,760px)] w-full bg-black object-contain"
-                  />
                   <div className="flex items-center justify-between gap-2 px-3 py-2 text-[11px] text-slate-300">
                     <span className="min-w-0 truncate">{attachment.name || 'Video fupi'}</span>
                     {sizeLabel && <span className="shrink-0">{sizeLabel}</span>}
