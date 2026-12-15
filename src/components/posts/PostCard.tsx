@@ -193,12 +193,18 @@ function PostActionDock({
         )}
       </div>
 
-      <button type="button" onClick={onLike} aria-pressed={liked} aria-label="Like video" className="flex flex-col items-center gap-1">
-        <span className={iconButton + (liked ? ' border-[#1877F2]/70 text-[#5BA2FF]' : '')}>
-          <ThumbsUp className={'h-6 w-6' + (liked ? ' anim-pop fill-current' : '')} />
+      <button
+        type="button"
+        onClick={onLike}
+        aria-pressed={liked}
+        aria-label={liked ? 'Ondoa Like' : 'Like video'}
+        className="group flex flex-col items-center gap-1 transition-transform duration-200 hover:scale-110 active:scale-90"
+      >
+        <span className={iconButton + (liked ? ' text-[#60A5FA] drop-shadow-[0_0_10px_rgba(96,165,250,.9)]' : ' text-white group-hover:text-[#93C5FD]')}>
+          <ThumbsUp className={'h-7 w-7 transition-all duration-300 ' + (liked ? 'anim-pop fill-current' : 'group-hover:-rotate-12')} />
         </span>
-        <span className="text-[11px] font-bold leading-none text-white [text-shadow:0_1px_4px_rgba(0,0,0,.95)]">{count(likes)}</span>
-        <span className="text-[9px] font-semibold leading-none text-white/90 [text-shadow:0_1px_4px_rgba(0,0,0,.95)]">Like</span>
+        <span className={'text-[11px] font-extrabold leading-none [text-shadow:0_1px_4px_rgba(0,0,0,.95)] ' + (liked ? 'text-[#93C5FD]' : 'text-white')}>{count(likes)}</span>
+        <span className={'text-[9px] font-semibold leading-none [text-shadow:0_1px_4px_rgba(0,0,0,.95)] ' + (liked ? 'text-[#BFDBFE]' : 'text-white/90')}>Like</span>
       </button>
 
       <button type="button" onClick={onComments} aria-expanded={commentsOpen} aria-label="Fungua comments" className="flex flex-col items-center gap-1">
