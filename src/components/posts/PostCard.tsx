@@ -540,6 +540,7 @@ export default function PostCard({
           </ImageLightbox>
         )
       ) : null}
+      </div>
       {!hasUploadedVideo && (
       <div className="mt-3 flex items-center gap-1 border-t border-emerald-100 pt-2 dark:border-slate-800">
         <button
